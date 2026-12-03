@@ -55,9 +55,8 @@ const ISLANDS = [
     deco: em('🏛️', -12, -26, 58) + em('📚', 50, 6, 34) + em('🌳', -72, 14, 38) + em('💡', 36, -52, 30) + em('🧠', 0, 32, 28) },
   { id: 'shop', name: '幸福交易所', sub: '金幣換裝備', x: 835, y: 468, rx: 118, ry: 72, seed: 51, th: 'shop', locked: false, go: 'shop',
     deco: em('🏪', -22, -24, 58) + em('🛍️', 44, 2, 34) + em('🪙', -68, 16, 30) + em('🌴', 78, 20, 38) + em('🦊', 0, 32, 28) },
-  { id: 'main', name: '幸福議題島', sub: '六個會所・點我登島', x: 500, y: 335, rx: 205, ry: 120, seed: 5, th: 'main', locked: false, go: 'island', big: true,
-    get deco() { return [[-110, -30, '#f4a259'], [-45, -62, '#6a8fd8'], [30, -62, '#4cb5ae'], [100, -30, '#f2c14e'], [-50, 18, '#e78fb3'], [60, 20, '#8cc084']].map(([x, y, c]) => house(x, y, c, 50)).join('')
-      + em('⛲', 0, -8, 40) + em('🌴', -165, 26, 40) + em('🌴', 168, 30, 40) + em('🌴', 0, 72, 36) + em('🚩', 8, -92, 30); } }
+  { id: 'main', name: '幸福議題島', sub: '六個會所・點我登島', x: 500, y: 340, rx: 225, ry: 118, seed: 5, th: 'main', locked: false, go: 'island', big: true,
+    get deco() { return castle(0, -34, .62) + [[-150, -30, '#f4a259'], [150, -30, '#6a8fd8'], [-98, 28, '#4cb5ae'], [98, 28, '#f2c14e'], [-38, 54, '#e78fb3'], [38, 54, '#8cc084']].map(([x, y, c]) => house(x, y, c, 44)).join('') + em('🌴', -208, 14, 38) + em('🌴', 208, 14, 38) + sparkle(-60, -120, 1.2, 0) + sparkle(70, -150, 1.4, 1) + sparkle(130, -90, 1, 2); } }
 ];
 const ROUTES = [['phil', 'main', -40], ['create', 'main', 40], ['think', 'main', 40], ['shop', 'main', -40]];
 
@@ -104,31 +103,33 @@ function travel(id) {
 }
 
 /* ---------- 議題島俯瞰圖 ---------- */
-const HOUSE_POS = [[250, 205], [500, 170], [750, 205], [250, 405], [500, 435], [750, 405]];
+const HOUSE_POS = [[250, 300], [500, 300], [750, 300], [250, 492], [500, 492], [750, 492]];
 function issueIslandSVG(p) {
   const cl = (p.clubs || {});
-  const roads = HOUSE_POS.map(([x, y]) => `<path d="M${x} ${y + 60} Q${(x + 500) / 2} ${(y + 60 + 305) / 2 + (y < 300 ? 10 : -10)} 500 305" fill="none" stroke="#f0dca8" stroke-width="14" stroke-linecap="round"/>`).join('');
+  const road = d => `<path d="${d}" fill="none" stroke="#f0dca8" stroke-width="16" stroke-linecap="round"/>`;
+  const roads = road('M500 190 V300') + road('M170 352 Q500 396 830 352') + road('M375 352 V492') + road('M625 352 V492') + road('M170 548 Q500 592 830 548') + road('M500 600 V650');
   const houses = CLUBS.map((c, i) => {
     const [x, y] = HOUSE_POS[i], s = cl[c.id], done = s && s.done, doing = s && (s.reach > 0 || s.msgs.length);
-    const flag = done ? em('✅', 52, -18, 26) : doing ? em('⏳', 52, -18, 24) : em('⭐', 52, -18, 24);
+    const flag = done ? em('✅', 50, -16, 26) : doing ? em('⏳', 50, -16, 24) : em('⭐', 50, -16, 24);
     return `<g class="club-g" role="button" tabindex="0" aria-label="${c.name}" onclick="go('club',{clubId:'${c.id}'})" onkeydown="if(event.key==='Enter')go('club',{clubId:'${c.id}'})">
-      <g class="hv2">${house(x, y, c.color, 92)}
-      <g class="chiefhop"><circle cx="${x}" cy="${y - 78}" r="26" fill="#fff" stroke="${c.color}" stroke-width="4"/>${em(c.chief.emoji, x, y - 77, 30)}</g>
+      <g class="hv2">${house(x, y, c.color, 88)}
+      <g class="chiefhop"><circle cx="${x}" cy="${y - 68}" r="25" fill="#fff" stroke="${c.color}" stroke-width="4"/>${mascot(c.id, 44, `x="${x - 22}" y="${y - 90}"`)}</g>
       <g transform="translate(${x},${y})">${flag}</g></g>
-      <g transform="translate(${x},${y + 82})"><rect x="-82" y="-16" width="164" height="42" rx="21" fill="#fff" opacity=".93"/><text text-anchor="middle" y="1" font-size="19" font-weight="800" fill="#1f2d3d">${c.name}</text><text text-anchor="middle" y="19" font-size="12" fill="#4a6275">${c.topic.length > 13 ? c.topic.slice(0, 12) + '…' : c.topic}</text></g></g>`;
+      <g transform="translate(${x},${y + 78})"><rect x="-84" y="-16" width="168" height="44" rx="22" fill="#fff" opacity=".95"/><text text-anchor="middle" y="1" font-size="19" font-weight="800" fill="#2a2552">${c.name}</text><text text-anchor="middle" y="20" font-size="12" fill="#6a6791">${c.topic.length > 13 ? c.topic.slice(0, 12) + '…' : c.topic}</text></g></g>`;
   }).join('');
-  const trees = [[110, 300, 40], [890, 300, 40], [140, 150, 34], [860, 150, 34], [150, 450, 34], [850, 450, 34], [380, 300, 30], [620, 300, 30], [330, 525, 32], [670, 525, 32]].map(([x, y, s]) => em('🌴', x, y, s)).join('');
-  return `<svg class="world island-view" viewBox="0 0 1000 640" role="img" aria-label="幸福議題島">
+  const trees = [[110, 330, 40], [890, 330, 40], [120, 500, 38], [880, 500, 38], [375, 262, 32], [625, 262, 32], [375, 430, 30], [625, 430, 30], [330, 625, 32], [670, 625, 32], [160, 215, 34], [840, 215, 34]].map(([x, y, s]) => em('🌴', x, y, s)).join('');
+  return `<svg class="world island-view" viewBox="0 0 1000 720" role="img" aria-label="幸福議題島">
   <defs><linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe0f5"/><stop offset="1" stop-color="#2d9fd2"/></linearGradient>
   <pattern id="wv2" width="90" height="46" patternUnits="userSpaceOnUse"><path d="M0 23 q11 -12 22 0 t22 0 t22 0 t22 0" fill="none" stroke="#fff" stroke-width="2" opacity=".28"/></pattern></defs>
-  <rect width="1000" height="640" rx="26" fill="url(#sea2)"/><rect x="-90" width="1180" height="640" fill="url(#wv2)" class="waves"/>
+  <rect width="1000" height="720" rx="26" fill="url(#sea2)"/><rect x="-90" width="1180" height="720" fill="url(#wv2)" class="waves"/>
   <g class="cloud c1"><ellipse cx="200" cy="52" rx="46" ry="15" fill="#fff" opacity=".85"/><ellipse cx="232" cy="40" rx="28" ry="15" fill="#fff" opacity=".85"/></g>
-  <g transform="translate(500,310)">${islandBase(455, 250, 5, THEMES.main)}</g>
-  ${roads}<circle cx="500" cy="305" r="42" fill="#f0dca8"/><circle cx="500" cy="305" r="34" fill="#69cc6c"/>${em('⛲', 500, 303, 40)}
-  ${trees}${houses}
+  <g class="cloud c2"><ellipse cx="760" cy="690" rx="50" ry="15" fill="#fff" opacity=".6"/><ellipse cx="792" cy="679" rx="30" ry="14" fill="#fff" opacity=".6"/></g>
+  <g transform="translate(500,340)">${islandBase(458, 288, 5, THEMES.main)}</g>
+  ${roads}${trees}${castle(500, 205, .8)}${sparkle(405, 70, 1.5, 0)}${sparkle(600, 84, 1.3, 1)}${sparkle(500, 38, 1, 2)}${sparkle(330, 150, 1, 1.4)}${sparkle(680, 140, 1.1, .6)}
+  ${houses}
   <g class="club-g" role="button" tabindex="0" aria-label="回國度地圖" onclick="go('map')" onkeydown="if(event.key==='Enter')go('map')"><g class="hv2">
-    <rect x="456" y="560" width="88" height="34" rx="6" fill="#a9763f" stroke="#7a5128" stroke-width="3"/><path d="M470 560 v34 M488 560 v34 M506 560 v34 M524 560 v34" stroke="#7a5128" stroke-width="2"/>
-    ${em('⛵', 574, 574, 34)}<text x="500" y="620" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">⬅ 回國度地圖</text></g></g>
-  <g transform="translate(24,22)"><rect width="240" height="44" rx="22" fill="#fff" opacity=".92"/><text x="120" y="30" font-size="22" font-weight="800" text-anchor="middle" fill="#1f2d3d">🏝️ 幸福議題島</text></g>
+    <rect x="456" y="648" width="88" height="34" rx="6" fill="#a9763f" stroke="#7a5128" stroke-width="3"/><path d="M470 648 v34 M488 648 v34 M506 648 v34 M524 648 v34" stroke="#7a5128" stroke-width="2"/>
+    ${em('⛵', 574, 662, 34)}<text x="500" y="706" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">⬅ 回國度地圖</text></g></g>
+  <g transform="translate(24,22)"><rect width="240" height="44" rx="22" fill="#fff" opacity=".92"/><text x="120" y="30" font-size="22" font-weight="800" text-anchor="middle" fill="#2a2552">🏝️ 幸福議題島</text></g>
   </svg>`;
 }
