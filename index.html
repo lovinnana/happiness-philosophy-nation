@@ -148,6 +148,15 @@ input[type=text]:focus,textarea:focus{border-color:#8f80ff}
 
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .creator{grid-template-columns:290px 1fr}
+/* team */
+.msg.mate{align-self:flex-start;background:#e8f0ff;border-bottom-left-radius:4px}
+.msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:13px;text-align:center;max-width:100%;padding:2px}
+.teambox{background:#f6f2ff;border:2px solid #e2d8ff;border-radius:16px;padding:12px 14px;margin:8px 0}
+.mchip{display:inline-block;background:#fff;border:2px solid #e2d8ff;border-radius:999px;padding:2px 12px;margin:2px 4px 2px 0;font-size:14px}
+.mchip.cap{background:#fff3c4;border-color:#ffd35a;font-weight:700}
+.teamcard{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:2px solid #eadff7;border-radius:14px;padding:10px 12px;margin:8px 0}
+.capbox{margin-top:14px;background:linear-gradient(135deg,#fff8e1,#ffeaf4);border:2px dashed #ffbf4d;border-radius:16px;padding:12px 14px}
+.postcard{background:#fff;border:3px solid #ffd86b;border-radius:16px;padding:12px 14px;margin:10px 0;box-shadow:var(--shadow)}
 /* maps */
 .mapwrap{border-radius:26px;box-shadow:var(--shadow);overflow:hidden;background:#43b5dd}
 svg.world{display:block;width:100%;height:auto}
@@ -191,6 +200,7 @@ svg.world{display:block;width:100%;height:auto}
 <div id="overlay"></div>
 <script src="data.js"></script>
 <script src="art.js"></script>
+<script src="team.js"></script>
 <script src="maps.js"></script>
 <script src="app.js"></script>
 </body>

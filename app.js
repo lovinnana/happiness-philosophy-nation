@@ -43,7 +43,7 @@ let ui = { view: DB.current && DB.profiles[DB.current] ? 'map' : 'start', clubId
 let draft = randomDraft();
 let scene = 0, autoTimer = null, typer = null, lens = 'self', msgType = 'opinion', typing = false;
 
-function go(view, extra = {}) { stopAuto(); stopTyper(); scene = 0; lens = 'self'; typing = false; tryOn = {}; ui = Object.assign({ view, clubId: null, step: 0 }, extra); render(); window.scrollTo(0, 0); }
+function go(view, extra = {}) { stopAuto(); stopTyper(); stopPoll(); resetT(); scene = 0; lens = 'self'; typing = false; tryOn = {}; ui = Object.assign({ view, clubId: null, step: 0 }, extra); render(); window.scrollTo(0, 0); }
 function toast(t) {
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el);
   setTimeout(() => el.remove(), Math.max(2600, t.length * 130));
@@ -61,6 +61,7 @@ function renderTop() {
   let crumbs = `<button onclick="go('map')">國度地圖</button>`;
   if (ui.view === 'island' || c) crumbs += ` › <button onclick="go('island')">幸福議題島</button>`;
   if (c) crumbs += ` › <span>${esc(c.name)}</span>`;
+  if (ui.view === 'board') crumbs += ` › <span>全島發表牆</span>`;
   if (ui.view === 'shop') crumbs += ` › <span>幸福交易所</span>`;
   const r = roleOf(p);
   $('topbar').innerHTML = `<button class="logo" onclick="go('map')">🏰 幸福哲學國</button><div class="crumbs">${crumbs}</div><div class="spacer"></div>
@@ -69,9 +70,10 @@ function renderTop() {
 }
 function render() {
   renderTop(); $('overlay').innerHTML = '';
-  const v = { start: viewStart, create: viewCreate, map: viewMap, island: viewIsland, club: viewClub, shop: viewShop }[ui.view];
+  const v = { start: viewStart, create: viewCreate, map: viewMap, island: viewIsland, club: viewClub, shop: viewShop, board: viewBoard }[ui.view];
   $('app').innerHTML = v();
   if (ui.view === 'club') afterClub();
+  if (ui.view === 'board') startBoardPoll();
 }
 
 /* ---------- 開始畫面 ---------- */
@@ -95,6 +97,7 @@ function viewCreate() {
   <div class="creator"><div class="preview">${avatar(draft, null, 230)}</div>
   <div>
     <div class="field"><label>姓名（暱稱也可以）</label><input type="text" id="nm" maxlength="10" value="${esc(draft.name)}" oninput="draft.name=this.value" placeholder="例如：小幸福"></div>
+    ${online() ? `<div class="field"><label>班級代碼（老師會告訴你，也可以之後再填）</label><input type="text" maxlength="20" value="${esc(draft.classCode || '')}" oninput="draft.classCode=this.value" placeholder="例如：高一3班"></div>` : ''}
     <div class="field"><label>性別</label><div class="opts">${op(GENDERS, 'gender')}</div></div>
     <div class="field"><label>年紀</label><div class="opts">${op(AGES, 'age')}</div></div>
     <div class="field"><label>身形</label><div class="opts">${op(BODIES, 'body')}</div></div>
@@ -107,12 +110,12 @@ function viewCreate() {
   </div></div></div>`;
 }
 function setD(k, v) { draft[k] = v; render(); }
-function rand() { const n = draft.name, g = draft.gender; draft = randomDraft(); draft.name = n; draft.gender = g; render(); }
+function rand() { const n = draft.name, g = draft.gender, cc = draft.classCode; draft = randomDraft(); draft.name = n; draft.gender = g; draft.classCode = cc; render(); }
 function createCitizen() {
   const name = (draft.name || '').trim();
   if (!name) { toast('請先幫自己取個名字喔'); $('nm').focus(); return; }
-  const id = 'p' + Date.now();
-  DB.profiles[id] = Object.assign({ id, gold: 0, role: null, clubs: {}, created: Date.now() }, draft, { name });
+  const id = 'p' + Date.now() + Math.random().toString(36).slice(2, 6);
+  DB.profiles[id] = Object.assign({ id, gold: 0, role: null, clubs: {}, created: Date.now() }, draft, { name, classCode: (draft.classCode || '').trim().toUpperCase().slice(0, 20) });
   DB.current = id; save(); go('map'); toast('歡迎你，' + name + ' 國民！');
 }
 
@@ -131,7 +134,7 @@ function nextRole(n) { const r = ROLES.find(r => n < r.need); return r ? `${r.ic
 /* ---------- 議題島 ---------- */
 function viewIsland() {
   const n = doneCount();
-  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="muted">六個會所各有一位所長。點選會所的房子進入：先看議題由來，再組隊討論，最後把想法告訴所長。</div><span class="chip gold">已完成 ${n}/${CLUBS.length}</span></div>
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="muted">六個會所各有一位所長。點選會所的房子進入：先看議題由來，再組隊討論，最後把想法告訴所長。</div>${online() ? `<button class="btn orange" onclick="go('board')">📢 全島發表牆</button>` : ''}<span class="chip gold">已完成 ${n}/${CLUBS.length}</span></div>
   <div class="mapwrap">${issueIslandSVG(me())}</div>
   <h3 style="margin-top:18px">會所清單</h3><div class="clubs">${CLUBS.map((c, i) => {
     const s = me().clubs[c.id], st = s && s.done ? '<span class="badge done">✅ 已完成</span>' : s && (s.reach > 0 || s.msgs.length) ? '<span class="badge doing">⏳ 進行中</span>' : '<span class="badge">🆕 尚未拜訪</span>';
@@ -150,7 +153,7 @@ function viewClub() {
       <hr style="border:0;border-top:1px solid var(--line)"><div class="muted">${c.icon} 議題</div><div style="font-size:14.5px"><b>${esc(c.question)}</b></div></div>
     <div><div class="steps">${steps}</div><div class="card" id="stage">${stage(c, s)}</div></div></div>`;
 }
-function gotoStep(i) { stopAuto(); stopTyper(); ui.step = i; render(); }
+function gotoStep(i) { stopAuto(); stopTyper(); stopPoll(); ui.step = i; render(); }
 function stage(c, s) { return [stage0, stage1, stage2, stage3][ui.step](c, s); }
 
 function stage0(c, s) {
@@ -184,7 +187,7 @@ function toggleAuto() {
 function rerenderStage() { const c = clubById(ui.clubId); $('stage').innerHTML = stage(c, clubState(c.id)); renderTopSteps(); }
 function renderTopSteps() { const c = clubById(ui.clubId), s = clubState(c.id); document.querySelectorAll('.step').forEach((b, i) => { b.disabled = i > s.reach; b.className = 'step ' + (ui.step === i ? 'on' : i < s.reach ? 'ok' : ''); }); }
 
-function stage2(c, s) {
+function stage2Local(c, s) {
   const p = me(), t = s.team || { name: '', members: [p.name, '', '', ''] };
   const m = t.members.slice(); while (m.length < TEAM_MAX) m.push('');
   return `<h2>🤝 組隊討論（${TEAM_MIN}～${TEAM_MAX} 人）</h2><p class="muted">跟旁邊的同學組成一隊，一起面對這個議題。</p>
@@ -203,7 +206,7 @@ function saveTeam() {
   s.team = { name, members }; save(); toast('🎉 小隊成立：' + name); rerenderStage();
 }
 
-function stage3(c, s) {
+function stage3Local(c, s) {
   const mine = s.msgs.filter(m => m.who === 'me').length;
   const avail = [{ id: 'self', name: '我自己', icon: '🙂' }].concat(unlocked());
   if (!avail.find(r => r.id === lens)) lens = 'self';
@@ -229,7 +232,7 @@ function setType(k) { msgType = k; keepDraft(); }
 function keepDraft() { const v = $('inp') ? $('inp').value : ''; rerenderStage(); $('inp').value = v; scrollChat(); }
 function scrollChat() { const ch = $('chat'); if (ch) ch.scrollTop = ch.scrollHeight; }
 
-function sendMsg() {
+function sendMsgLocal() {
   const c = clubById(ui.clubId), s = clubState(c.id), t = $('inp').value.trim();
   if (typing) return;
   if (t.length < 4) return toast('多寫一點點吧（至少 4 個字）');
@@ -274,6 +277,7 @@ function afterClub() {
     typer = setInterval(() => { i += 2; b.textContent = full.slice(0, i); if (i >= full.length) stopTyper(); }, 28);
   }
   if (ui.step === 3) scrollChat();
+  startTeamPoll();
 }
 function skipType() { stopTyper(); $('bubble').textContent = $('fulltxt').dataset.full; }
 
@@ -311,6 +315,7 @@ function showProfile() {
   $('overlay').innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box">
     <div style="display:inline-block;background:#dff3fb;border-radius:20px;padding:6px">${avatar(p, p.role, 130)}</div>
     <h2>${esc(p.name)}</h2><div class="muted">${GENDERS[p.gender]}・${AGES[p.age]}・${BODIES[p.body]}　💰 ${p.gold || 0}　議題島 ${n}/${CLUBS.length}</div>
+    ${online() ? `<div style="margin-top:10px"><span class="muted">班級代碼：</span><b>${esc(p.classCode || '尚未設定')}</b> <button class="opt" onclick="closeModal();changeClass()">更換</button></div>` : ''}
     <h3 style="margin-top:14px">職業裝備（點選可穿戴）</h3><div class="rolebox">
       <div class="rolecard ${!p.role ? 'on' : ''}" onclick="equip(null)" style="cursor:pointer">🙂 <b>一般國民</b><div class="muted">不穿戴任何裝備</div></div>
       ${ROLES.map(r => { const ok = n >= r.need; return `<div class="rolecard ${p.role === r.id ? 'on' : ''} ${ok ? '' : 'lock'}" ${ok ? `onclick="equip('${r.id}')" style="cursor:pointer"` : ''}>${r.icon} <b>${r.name}</b><div class="muted">${ok ? esc(r.desc) : '🔒 完成 ' + r.need + ' 個會所解鎖'}</div></div>`; }).join('')}</div>
@@ -326,7 +331,7 @@ function notesText(clubs) {
     const s = (p.clubs || {})[c.id]; if (!s || (!s.msgs.length && !s.team)) return;
     t += `══ ${c.name}：${c.question}\n`;
     if (s.team) t += `小隊：${s.team.name}（${s.team.members.filter(Boolean).join('、')}）\n`;
-    s.msgs.forEach(m => { t += (m.who === 'me' ? `[我${m.type ? '・' + { confuse: '困惑', opinion: '意見', consensus: '小組共識' }[m.type] : ''}${m.lens && m.lens !== 'self' ? '・' + (ROLES.find(r => r.id === m.lens) || {}).name + '視角' : ''}] ` : `[${c.chief.name}] `) + m.text + '\n'; });
+    s.msgs.forEach(m => { t += (m.who === 'mate' ? `[${m.name}${m.type ? '・' + { confuse: '困惑', opinion: '意見', consensus: '小組共識' }[m.type] : ''}] ` : m.who === 'me' ? `[我${m.type ? '・' + { confuse: '困惑', opinion: '意見', consensus: '小組共識' }[m.type] : ''}${m.lens && m.lens !== 'self' ? '・' + (ROLES.find(r => r.id === m.lens) || {}).name + '視角' : ''}] ` : `[${c.chief.name}] `) + m.text + '\n'; });
     t += `狀態：${s.done ? '已完成' : '進行中'}\n\n`;
   });
   return t;
