@@ -267,4 +267,4 @@ const SHOP_THOUGHTS = [
   '這件裝備是為了你自己，還是為了讓別人看見？',
   '有沒有可能，「擁有的少」反而讓你更珍惜？'
 ];
-const API_BASE = '';
+const API_BASE = 'https://hpn-teams.happiness-philosophy.workers.dev';
