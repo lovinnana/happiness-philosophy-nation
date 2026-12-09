@@ -16,6 +16,9 @@ async function ensure(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS members (team_id TEXT NOT NULL, student TEXT NOT NULL, name TEXT NOT NULL, volunteer INTEGER NOT NULL DEFAULT 0, joined INTEGER NOT NULL, PRIMARY KEY (team_id, student))'),
     db.prepare('CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY AUTOINCREMENT, team_id TEXT NOT NULL, student TEXT, name TEXT NOT NULL, kind TEXT NOT NULL, mtype TEXT, lens TEXT, text TEXT NOT NULL, created INTEGER NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY AUTOINCREMENT, class TEXT NOT NULL, club TEXT NOT NULL, team_id TEXT NOT NULL UNIQUE, team_name TEXT NOT NULL, author TEXT NOT NULL, text TEXT NOT NULL, created INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS teachers (class TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL, created INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS tokens (token TEXT PRIMARY KEY, class TEXT NOT NULL, exp INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS topics (id TEXT PRIMARY KEY, class TEXT NOT NULL, data TEXT NOT NULL, ord INTEGER NOT NULL, updated INTEGER NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS i_teams ON teams (class, club)'),
     db.prepare('CREATE INDEX IF NOT EXISTS i_msgs ON messages (team_id, id)'),
     db.prepare('CREATE INDEX IF NOT EXISTS i_posts ON posts (class, created)')
@@ -74,8 +77,13 @@ async function route(req, db) {
   const cls = v => clean(v, 30).toUpperCase();
 
   if (path === '/api/health') return { ok: true };
-  if (path === '/api/teams' && M === 'GET') return listTeams(db, cls(q.get('class')), clean(q.get('club'), 4));
-  if (path === '/api/posts' && M === 'GET') return listPosts(db, cls(q.get('class')), clean(q.get('club'), 4));
+  if (path === '/api/teams' && M === 'GET') return listTeams(db, cls(q.get('class')), clean(q.get('club'), 14));
+  if (path === '/api/posts' && M === 'GET') return listPosts(db, cls(q.get('class')), clean(q.get('club'), 14));
+  if (path === '/api/topics' && M === 'GET') return listTopics(db, cls(q.get('class')));
+  if (path === '/api/teacher/login' && M === 'POST') return teacherLogin(db, b, cls(b.class));
+  if (path === '/api/teacher/topic' && M === 'POST') return saveTopic(db, b, cls(b.class));
+  if (path === '/api/teacher/topic/delete' && M === 'POST') return deleteTopic(db, b, cls(b.class));
+  if (path === '/api/teacher/post/delete' && M === 'POST') return deletePost(db, b, cls(b.class));
   if (path === '/api/team/create' && M === 'POST') return createTeam(db, b, cls(b.class));
   if (path === '/api/team/join' && M === 'POST') return joinTeam(db, b);
   if (path === '/api/team/leave' && M === 'POST') return leaveTeam(db, b);
@@ -107,15 +115,15 @@ function needIdent(b) {
 }
 
 async function listTeams(db, cls, club) {
-  if (!cls || !CLUBS.includes(club)) fail('缺少班級代碼或會所');
+  if (!cls || !(await validClub(db, cls, club))) fail('缺少班級代碼或會所');
   const ts = (await db.prepare('SELECT id,name,captain,status FROM teams WHERE class=? AND club=? ORDER BY created').bind(cls, club).all()).results;
   const ms = (await db.prepare('SELECT m.team_id,m.name FROM members m JOIN teams t ON t.id=m.team_id WHERE t.class=? AND t.club=? ORDER BY m.joined').bind(cls, club).all()).results;
   return { teams: ts.map(t => ({ ...t, members: ms.filter(x => x.team_id === t.id).map(x => x.name) })), max: TEAM_MAX };
 }
 
 async function createTeam(db, b, cls) {
-  const club = clean(b.club, 4), name = clean(b.name, 14), { student, sname } = needIdent(b);
-  if (!cls || !CLUBS.includes(club) || !name) fail('請填寫班級代碼與小隊名稱');
+  const club = clean(b.club, 14), name = clean(b.name, 14), { student, sname } = needIdent(b);
+  if (!cls || !(await validClub(db, cls, club)) || !name) fail('請填寫班級代碼與小隊名稱');
   const ex = await inClubTeam(db, cls, club, student);
   if (ex) fail('你已經在這個會所的小隊裡了', 409, { teamId: ex.id });
   if (await db.prepare('SELECT 1 FROM teams WHERE class=? AND club=? AND name=?').bind(cls, club, name).first()) fail('這個隊名已被使用，換一個吧', 409);
@@ -225,7 +233,90 @@ async function publish(db, id, b) {
 
 async function listPosts(db, cls, club) {
   if (!cls) fail('缺少班級代碼');
-  const sql = 'SELECT id,club,team_name,author,text,created FROM posts WHERE class=?' + (CLUBS.includes(club) ? ' AND club=?' : '') + ' ORDER BY created DESC LIMIT 100';
+  const sql = 'SELECT id,club,team_name,author,text,created FROM posts WHERE class=?' + (club ? ' AND club=?' : '') + ' ORDER BY created DESC LIMIT 100';
   const st = db.prepare(sql);
-  return { posts: (await (CLUBS.includes(club) ? st.bind(cls, club) : st.bind(cls)).all()).results };
+  return { posts: (await (club ? st.bind(cls, club) : st.bind(cls)).all()).results };
+}
+
+/* ───────── 老師後台 ───────── */
+async function validClub(db, cls, club) {
+  if (CLUBS.includes(club)) return true;
+  if (!/^x[a-z0-9]{4,12}$/.test(club || '')) return false;
+  return !!(await db.prepare('SELECT 1 FROM topics WHERE id=? AND class=?').bind(club, cls).first());
+}
+async function sha(text) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function teacherLogin(db, b, cls) {
+  const pass = String(b.pass || '');
+  if (!cls) fail('請輸入班級代碼');
+  if (pass.length < 4 || pass.length > 60) fail('密碼至少 4 個字元');
+  const t = await db.prepare('SELECT * FROM teachers WHERE class=?').bind(cls).first();
+  let created = false;
+  if (!t) {
+    if (!b.create) fail('這個班級代碼還沒有老師帳號。若要建立，請勾選「我是第一次使用，建立這個班級」。', 404, { needCreate: true });
+    const salt = uid() + uid();
+    await db.prepare('INSERT INTO teachers (class,salt,hash,created) VALUES (?,?,?,?)').bind(cls, salt, await sha(salt + pass), Date.now()).run();
+    created = true;
+  } else if ((await sha(t.salt + pass)) !== t.hash) fail('密碼不正確', 403);
+  const token = uid() + uid() + uid() + uid();
+  await db.batch([db.prepare('DELETE FROM tokens WHERE exp<?').bind(Date.now()), db.prepare('INSERT INTO tokens (token,class,exp) VALUES (?,?,?)').bind(token, cls, Date.now() + 12 * 3600 * 1000)]);
+  return { token, class: cls, created };
+}
+async function needTeacher(db, b, cls) {
+  const ok = cls && b.token && await db.prepare('SELECT 1 FROM tokens WHERE token=? AND class=? AND exp>?').bind(String(b.token), cls, Date.now()).first();
+  if (!ok) fail('老師登入已過期，請重新登入', 401);
+}
+async function listTopics(db, cls) {
+  if (!cls) fail('缺少班級代碼');
+  const rows = (await db.prepare('SELECT id,data FROM topics WHERE class=? ORDER BY ord, updated').bind(cls).all()).results;
+  return { topics: rows.map(r => { try { return { ...JSON.parse(r.data), id: r.id }; } catch (e) { return null; } }).filter(Boolean) };
+}
+const str = (v, n) => clean(v, n);
+const strs = (a, n, m) => (Array.isArray(a) ? a : []).map(x => str(x, m)).filter(Boolean).slice(0, n);
+function cleanTopic(t) {
+  if (!t || typeof t !== 'object') fail('資料格式錯誤');
+  const o = {
+    name: str(t.name, 12), topic: str(t.topic, 40), question: str(t.question, 160), core: str(t.core, 160), icon: str(t.icon, 4) || '📌', color: /^#[0-9a-fA-F]{6}$/.test(t.color) ? t.color : '#7d5ba6',
+    mascot: CLUBS.includes(t.mascot) ? t.mascot : 'c1',
+    chief: { name: str(t.chief && t.chief.name, 10), title: str(t.chief && t.chief.title, 20), welcome: str(t.chief && t.chief.welcome, 300) },
+    scenes: (Array.isArray(t.scenes) ? t.scenes : []).slice(0, 12).map(x => ({ year: str(x && x.year, 20), icon: str(x && x.icon, 4) || '📖', title: str(x && x.title, 40), text: str(x && x.text, 400) })).filter(x => x.title && x.text),
+    views: (Array.isArray(t.views) ? t.views : []).slice(0, 3).map(v => ({ tag: str(v && v.tag, 10), points: strs(v && v.points, 5, 120) })).filter(v => v.tag && v.points.length),
+    tasks: strs(t.tasks, 15, 160), hints: strs(t.hints, 8, 160), follow: strs(t.follow, 8, 160),
+    keywords: (Array.isArray(t.keywords) ? t.keywords : []).slice(0, 10).map(k => ({ k: strs(k && k.k, 6, 10), r: str(k && k.r, 160) })).filter(k => k.k.length && k.r),
+    note: str(t.note, 300)
+  };
+  if (!o.name || !o.topic || !o.question || !o.chief.name) fail('請至少填寫：會所名稱、議題標題、核心問題、所長名字');
+  if (o.scenes.length < 1) fail('請至少寫一則「議題由來」');
+  if (o.tasks.length < 1) fail('請至少寫一項小隊任務');
+  if (!o.core) o.core = o.question;
+  if (!o.chief.title) o.chief.title = o.name + '所長';
+  return o;
+}
+async function saveTopic(db, b, cls) {
+  await needTeacher(db, b, cls);
+  const data = cleanTopic(b.topic), now = Date.now();
+  let id = String((b.topic && b.topic.id) || '');
+  if (id) {
+    if (!/^x[a-z0-9]{4,12}$/.test(id) || !(await db.prepare('SELECT 1 FROM topics WHERE id=? AND class=?').bind(id, cls).first())) fail('找不到這個議題', 404);
+    await db.prepare('UPDATE topics SET data=?, updated=? WHERE id=? AND class=?').bind(JSON.stringify(data), now, id, cls).run();
+  } else {
+    const n = (await db.prepare('SELECT COUNT(*) c FROM topics WHERE class=?').bind(cls).first()).c;
+    if (n >= 30) fail('每個班級最多 30 個自訂議題');
+    id = 'x' + uid().slice(0, 7);
+    await db.prepare('INSERT INTO topics (id,class,data,ord,updated) VALUES (?,?,?,?,?)').bind(id, cls, JSON.stringify(data), n, now).run();
+  }
+  return { id };
+}
+async function deleteTopic(db, b, cls) {
+  await needTeacher(db, b, cls);
+  const id = String(b.id || '');
+  const teams = (await db.prepare('SELECT id FROM teams WHERE class=? AND club=?').bind(cls, id).all()).results;
+  const stmts = [db.prepare('DELETE FROM topics WHERE id=? AND class=?').bind(id, cls), db.prepare('DELETE FROM posts WHERE class=? AND club=?').bind(cls, id), db.prepare('DELETE FROM teams WHERE class=? AND club=?').bind(cls, id)];
+  teams.forEach(t => { stmts.push(db.prepare('DELETE FROM messages WHERE team_id=?').bind(t.id), db.prepare('DELETE FROM members WHERE team_id=?').bind(t.id)); });
+  await db.batch(stmts);
+  return { ok: true };
+}
+async function deletePost(db, b, cls) {
+  await needTeacher(db, b, cls);
+  await db.prepare('DELETE FROM posts WHERE id=? AND class=?').bind(parseInt(b.id, 10) || 0, cls).run();
+  return { ok: true };
 }

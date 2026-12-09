@@ -6,7 +6,9 @@ const save = () => { try { localStorage.setItem(STORE, JSON.stringify(DB)); } ca
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
 const me = () => DB.profiles[DB.current];
-const clubById = id => CLUBS.find(c => c.id === id);
+const allClubs = () => CLUBS.concat(typeof CUSTOM !== 'undefined' ? CUSTOM : []);
+const clubById = id => allClubs().find(c => c.id === id);
+const mk = c => c.mascot || c.id;
 
 /* ---------- 外觀選項 ---------- */
 const GENDERS = ['女生', '男生', '非二元', '不想說'];
@@ -33,7 +35,7 @@ const clubState = id => {
   const p = me(); p.clubs = p.clubs || {};
   return p.clubs[id] || (p.clubs[id] = { reach: 0, storyDone: false, team: null, msgs: [], done: false });
 };
-const doneCount = () => CLUBS.filter(c => me().clubs && me().clubs[c.id] && me().clubs[c.id].done).length;
+const doneCount = () => allClubs().filter(c => me().clubs && me().clubs[c.id] && me().clubs[c.id].done).length;
 const unlocked = () => ROLES.filter(r => doneCount() >= r.need);
 const roleOf = p => ROLES.find(r => r.id === p.role);
 
@@ -43,7 +45,7 @@ let ui = { view: DB.current && DB.profiles[DB.current] ? 'map' : 'start', clubId
 let draft = randomDraft();
 let scene = 0, autoTimer = null, typer = null, lens = 'self', msgType = 'opinion', typing = false;
 
-function go(view, extra = {}) { stopAuto(); stopTyper(); stopPoll(); resetT(); scene = 0; lens = 'self'; typing = false; tryOn = {}; ui = Object.assign({ view, clubId: null, step: 0 }, extra); render(); window.scrollTo(0, 0); }
+function go(view, extra = {}) { if (view === 'island') customAt = 0; stopAuto(); stopTyper(); stopPoll(); resetT(); scene = 0; lens = 'self'; typing = false; tryOn = {}; ui = Object.assign({ view, clubId: null, step: 0 }, extra); render(); window.scrollTo(0, 0); }
 function toast(t) {
   const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el);
   setTimeout(() => el.remove(), Math.max(2600, t.length * 130));
@@ -54,13 +56,14 @@ function stopTyper() { if (typer) { clearInterval(typer); typer = null; } }
 /* ---------- 版面 ---------- */
 function renderTop() {
   const p = DB.current && me();
-  if (!p || ui.view === 'start' || ui.view === 'create') {
+  if (!p || ui.view === 'start' || ui.view === 'create' || ui.view === 'teacher') {
     $('topbar').innerHTML = `<button class="logo" onclick="go('${p ? 'map' : 'start'}')">🏰 幸福哲學國</button>`; return;
   }
   const c = ui.clubId ? clubById(ui.clubId) : null;
   let crumbs = `<button onclick="go('map')">國度地圖</button>`;
   if (ui.view === 'island' || c) crumbs += ` › <button onclick="go('island')">幸福議題島</button>`;
   if (c) crumbs += ` › <span>${esc(c.name)}</span>`;
+  if (ui.view === 'teacher') crumbs += ` › <span>老師後台</span>`;
   if (ui.view === 'board') crumbs += ` › <span>全島發表牆</span>`;
   if (ui.view === 'shop') crumbs += ` › <span>幸福交易所</span>`;
   const r = roleOf(p);
@@ -70,10 +73,11 @@ function renderTop() {
 }
 function render() {
   renderTop(); $('overlay').innerHTML = '';
-  const v = { start: viewStart, create: viewCreate, map: viewMap, island: viewIsland, club: viewClub, shop: viewShop, board: viewBoard }[ui.view];
+  const v = { start: viewStart, create: viewCreate, map: viewMap, island: viewIsland, club: viewClub, shop: viewShop, board: viewBoard, teacher: viewTeacher }[ui.view];
   $('app').innerHTML = v();
   if (ui.view === 'club') afterClub();
   if (ui.view === 'board') startBoardPoll();
+  if (['island', 'map', 'board', 'club'].includes(ui.view)) refreshCustom();
 }
 
 /* ---------- 開始畫面 ---------- */
@@ -84,6 +88,7 @@ function viewStart() {
     ${ps.length ? `<h3>回到國度</h3><div class="profiles">${ps.map(p => `<div class="pcard" onclick="login('${p.id}')">${avatar(p, p.role, 80)}<b>${esc(p.name)}</b><div class="muted">💰 ${p.gold || 0}</div></div>`).join('')}</div><hr style="border:0;border-top:1px solid var(--line)">` : ''}
     <p>${ps.length ? '或是' : ''}成為新國民：</p>
     <button class="btn orange" onclick="newCitizen()">✨ 建立我的國民身分</button>
+    ${online() ? `<div style="margin-top:14px"><button class="opt" onclick="go('teacher')">👩‍🏫 老師後台</button></div>` : ''}
   </div>`;
 }
 function login(id) { DB.current = id; save(); go('map'); }
@@ -125,7 +130,7 @@ function viewMap() {
   return `<div class="status">
     <div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:70px;height:84px;overflow:hidden;border-radius:14px;background:#dff3fb">${avatar(p, p.role, 70)}</div><div><b>${esc(p.name)}</b><div class="muted">${GENDERS[p.gender]}・${AGES[p.age]}</div><div class="muted">${roleOf(p) ? roleOf(p).icon + roleOf(p).name : '尚未獲得職業裝備'}</div></div></div>
     <div class="card"><b>💰 金幣 ${p.gold || 0}</b><div class="muted">每完成一個會所 +${GOLD_PER_CLUB}，可到「幸福交易所」換裝備</div></div>
-    <div class="card"><b>議題島進度 ${n}/${CLUBS.length}</b><div class="muted">下一個裝備：${nextRole(n)}</div></div></div>
+    <div class="card"><b>議題島進度 ${n}/${allClubs().length}</b><div class="muted">下一個裝備：${nextRole(n)}</div></div></div>
   <div class="mapwrap">${worldSVG(p)}</div>
   <div class="row" style="justify-content:center;margin-top:12px">${ISLANDS.map(i => `<button class="opt" onclick="travel('${i.id}')">${i.locked ? '🚧' : '📍'} ${i.name}</button>`).join('')}</div>`;
 }
@@ -134,12 +139,19 @@ function nextRole(n) { const r = ROLES.find(r => n < r.need); return r ? `${r.ic
 /* ---------- 議題島 ---------- */
 function viewIsland() {
   const n = doneCount();
-  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="muted">六個會所各有一位所長。點選會所的房子進入：先看議題由來，再組隊討論，最後把想法告訴所長。</div>${online() ? `<button class="btn orange" onclick="go('board')">📢 全島發表牆</button>` : ''}<span class="chip gold">已完成 ${n}/${CLUBS.length}</span></div>
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="muted">六個會所各有一位所長。點選會所的房子進入：先看議題由來，再組隊討論，最後把想法告訴所長。</div>${online() ? `<button class="btn orange" onclick="go('board')">📢 全島發表牆</button>` : ''}<span class="chip gold">已完成 ${n}/${allClubs().length}</span></div>
   <div class="mapwrap">${issueIslandSVG(me())}</div>
   <h3 style="margin-top:18px">會所清單</h3><div class="clubs">${CLUBS.map((c, i) => {
     const s = me().clubs[c.id], st = s && s.done ? '<span class="badge done">✅ 已完成</span>' : s && (s.reach > 0 || s.msgs.length) ? '<span class="badge doing">⏳ 進行中</span>' : '<span class="badge">🆕 尚未拜訪</span>';
     return `<button class="club" onclick="go('club',{clubId:'${c.id}'})"><div class="roof" style="background:${c.color}">${c.icon} ${esc(c.name)}</div>
-      <div class="body"><div class="cface" style="background:${c.color}33">${mascot(c.id, 52)}</div><div><b>${i + 1}. ${esc(c.topic)}</b><div class="muted">${esc(c.chief.name)}</div>${st}</div></div></button>`;
+      <div class="body"><div class="cface" style="background:${c.color}33">${mascot(mk(c), 52)}</div><div><b>${i + 1}. ${esc(c.topic)}</b><div class="muted">${esc(c.chief.name)}</div>${st}</div></div></button>`;
+  }).join('')}</div>${customClubsHTML()}`;
+}
+function customClubsHTML() {
+  if (!CUSTOM.length) return '';
+  return `<h3 style="margin-top:22px">📮 老師的新議題</h3><div class="clubs">${CUSTOM.map(c => {
+    const s = me().clubs[c.id], st = s && s.done ? '<span class="badge done">✅ 已完成</span>' : s && (s.reach > 0 || s.msgs.length) ? '<span class="badge doing">⏳ 進行中</span>' : '<span class="badge">🆕 尚未拜訪</span>';
+    return `<button class="club" onclick="go('club',{clubId:'${c.id}'})"><div class="roof" style="background:${c.color}">${esc(c.icon)} ${esc(c.name)}</div><div class="body"><div class="cface" style="background:${c.color}33">${mascot(mk(c), 52)}</div><div><b>${esc(c.topic)}</b><div class="muted">${esc(c.chief.name)}</div>${st}</div></div></button>`;
   }).join('')}</div>`;
 }
 
@@ -149,7 +161,7 @@ function viewClub() {
   const c = clubById(ui.clubId), s = clubState(c.id);
   const steps = STEPS.map((t, i) => `<button class="step ${ui.step === i ? 'on' : i < s.reach ? 'ok' : ''}" ${i > s.reach ? 'disabled' : ''} onclick="gotoStep(${i})">${t}</button>`).join('');
   return `<div class="room"><div class="card chiefbox" style="background:linear-gradient(#fff,${c.color}22)">
-      <div class="chiefav" style="background:radial-gradient(circle at 35% 30%,#fff,${c.color}66)">${mascot(c.id, 120)}</div><b>${esc(c.chief.name)}</b><div class="muted">${esc(c.chief.title)}</div>
+      <div class="chiefav" style="background:radial-gradient(circle at 35% 30%,#fff,${c.color}66)">${mascot(mk(c), 120)}</div><b>${esc(c.chief.name)}</b><div class="muted">${esc(c.chief.title)}</div>
       <hr style="border:0;border-top:1px solid var(--line)"><div class="muted">${c.icon} 議題</div><div style="font-size:14.5px"><b>${esc(c.question)}</b></div></div>
     <div><div class="steps">${steps}</div><div class="card" id="stage">${stage(c, s)}</div></div></div>`;
 }
@@ -213,7 +225,7 @@ function stage3Local(c, s) {
   const chk = [['看完議題由來', s.storyDone], ['完成組隊', !!s.team], [`留下至少 ${MIN_MSGS} 則想法 (${Math.min(mine, MIN_MSGS)}/${MIN_MSGS})`, mine >= MIN_MSGS]];
   const ready = chk.every(x => x[1]);
   const types = [['confuse', '💭 我的困惑'], ['opinion', '💡 我的意見'], ['consensus', '🤝 小組共識']];
-  return `<h2>💬 和${esc(c.chief.name)}對話</h2><p class="muted">把你的困惑或意見寫下來，所長會回應並追問。你也可以換成不同的「角色視角」來思考。</p>
+  return `<h2>💬 和${esc(c.chief.name)}對話</h2><p class="muted">把你的困惑或意見寫下來。所長不會直接給答案，而是會<b>挑戰你的想法</b>、引導你想得更深。你也可以換不同的「角色視角」。</p>
   <div class="row" style="margin-bottom:6px"><span class="muted">我要用什麼視角：</span>${avail.map(r => `<button class="opt ${lens === r.id ? 'on' : ''}" onclick="setLens('${r.id}')">${r.icon} ${r.name}</button>`).join('')}</div>
   ${unlocked().length < ROLES.length ? `<div class="muted" style="margin-bottom:6px">🔒 完成更多會所，可以解鎖更多角色視角。</div>` : ''}
   <div class="chat" id="chat">${s.msgs.length ? s.msgs.map(m => msgHTML(m, c)).join('') : `<div class="msg chief"><small>${esc(c.chief.name)}</small>${esc(c.roleQ[lens] || c.core)}</div>`}${typing ? `<div class="typing">${esc(c.chief.name)}思考中……</div>` : ''}</div>
@@ -242,19 +254,6 @@ function sendMsgLocal() {
   const reply = chiefReply(c, msgType, lens, t, n);
   setTimeout(() => { s.msgs.push({ who: 'chief', text: reply, t: Date.now() }); save(); typing = false; if (ui.view === 'club' && ui.step === 3 && ui.clubId === c.id) { rerenderStage(); scrollChat(); } }, 900);
 }
-function chiefReply(c, type, role, text, n) {
-  const snip = text.length > 18 ? text.slice(0, 18) + '…' : text;
-  const kw = c.keywords.find(k => k.k.some(w => text.includes(w)));
-  const out = [];
-  if (type === 'confuse') { out.push(`謝謝你把困惑說出來——「${snip}」很值得討論。`); out.push(c.hints[n % c.hints.length]); if (kw) out.push(kw.r); }
-  else if (type === 'consensus') { out.push(`小組有共識很棒！我讀到：「${snip}」。`); out.push('不過也請你們想想：有沒有組員其實不完全同意，只是沒說出口？'); if (kw) out.push(kw.r); }
-  else { out.push(`我聽見你的想法：「${snip}」。`); out.push(kw ? kw.r : '你很清楚表達了立場，接下來要練習的是「說出理由」。'); }
-  const useRole = role !== 'self' && n % 2 === 0;
-  const roleName = (ROLES.find(r => r.id === role) || {}).name;
-  out.push(useRole ? `🎭 換個角度，以【${roleName}】的身分想想：\n${c.roleQ[role]}` : '🤔 ' + c.follow[n % c.follow.length]);
-  return out.join('\n\n');
-}
-
 function finishClub() {
   const c = clubById(ui.clubId), s = clubState(c.id), p = me();
   if (s.done) return;
@@ -340,6 +339,6 @@ function download(name, text) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/plain;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
 }
 function exportNotes() { const c = clubById(ui.clubId); download(`${me().name}_${c.name}.txt`, notesText([c])); }
-function exportAll() { download(`${me().name}_幸福哲學國紀錄.txt`, notesText(CLUBS)); }
+function exportAll() { download(`${me().name}_幸福哲學國紀錄.txt`, notesText(allClubs())); }
 
 render();

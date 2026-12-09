@@ -140,7 +140,7 @@ function stage3(c, s) {
   const avail = [{ id: 'self', name: '我自己', icon: '🙂' }].concat(unlocked());
   if (!avail.find(r => r.id === lens)) lens = 'self';
   T.sig = {};
-  return `<h2>💬 和${esc(c.chief.name)}對話</h2><p class="muted">小隊的同學都在這裡！大家的發言會即時出現在每個人的手機上，所長會回應並追問。</p><div id="neterr" class="muted"></div>
+  return `<h2>💬 和${esc(c.chief.name)}對話</h2><p class="muted">小隊的同學都在這裡！大家的發言會即時出現在每個人的手機上，所長會挑戰你們的想法、引導大家往下想。</p><div id="neterr" class="muted"></div>
   <div id="teamhead">${teamHeadHTML(c)}</div>
   <div class="row" style="margin:10px 0 6px"><span class="muted">我要用什麼視角：</span>${avail.map(r => `<button class="opt ${lens === r.id ? 'on' : ''}" onclick="setLens('${r.id}')">${r.icon} ${r.name}</button>`).join('')}</div>
   <div class="chat" id="chat">${chatHTML(c)}</div>
@@ -249,7 +249,7 @@ function viewBoard() {
   const p = me();
   if (!online()) return `<div class="card"><h2>📢 全島發表牆</h2><p>線上功能還沒啟用。</p></div>`;
   if (!p.classCode) return `<div class="card">${classCodeForm('先輸入班級代碼，才能看到你們班的發表牆。')}</div>`;
-  const tabs = [['', '全部']].concat(CLUBS.map(c => [c.id, c.icon + ' ' + c.name])).map(([k, t]) => `<button class="opt ${board.club === k ? 'on' : ''}" onclick="setBoard('${k}')">${t}</button>`).join('');
+  const tabs = [['', '全部']].concat(allClubs().map(c => [c.id, c.icon + ' ' + c.name])).map(([k, t]) => `<button class="opt ${board.club === k ? 'on' : ''}" onclick="setBoard('${k}')">${t}</button>`).join('');
   return `<div class="card"><div class="row" style="justify-content:space-between"><h2>📢 全島發表牆</h2><button class="btn ghost" onclick="loadBoard()">🔄 重新整理</button></div>
   <p class="muted">各小隊隊長發表的討論結果。班級代碼：<b>${esc(p.classCode)}</b>　看看其他小隊怎麼想，也可以和自己的想法比一比！</p>
   <div class="row" style="margin:8px 0">${tabs}</div><div id="neterr" class="muted"></div><div id="boardlist">${boardHTML()}</div></div>`;
@@ -257,7 +257,7 @@ function viewBoard() {
 function boardHTML() {
   if (!board.posts) return '<div class="muted">載入中……</div>';
   if (!board.posts.length) return '<div class="muted" style="padding:20px;text-align:center">🕊️ 還沒有小隊發表。第一個站出來的小隊，就是今天的先鋒！</div>';
-  return board.posts.map(po => { const c = CLUBS.find(x => x.id === po.club) || CLUBS[0];
+  return board.posts.map(po => { const c = clubById(po.club) || CLUBS[0];
     return `<div class="postcard" style="border-color:${c.color}"><div class="row" style="justify-content:space-between"><b>${c.icon} ${esc(c.name)}・🛡️ ${esc(po.team_name)}</b><span class="muted">👑 隊長 ${esc(po.author)}・${new Date(po.created).toLocaleString('zh-TW', { hour12: false, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></div><div class="muted" style="margin:2px 0 6px">${esc(c.topic)}</div><div style="white-space:pre-wrap">${esc(po.text)}</div></div>`; }).join('');
 }
 async function loadBoard() {
