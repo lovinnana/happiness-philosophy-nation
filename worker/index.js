@@ -2,7 +2,7 @@
    功能：小隊成立/加入、小隊共同聊天、隊員自薦與所長選隊長、隊長發表、全島發表牆 */
 import { DurableObject } from 'cloudflare:workers';
 const ALLOW = ['https://lovinnana.github.io', 'http://localhost:8765', 'http://127.0.0.1:8765'];
-const CLUBS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+const CLUBS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];
 const TEAM_MIN = 3, TEAM_MAX = 4;
 
 class HttpError extends Error { constructor(msg, status = 400, extra = {}) { super(msg); this.status = status; this.extra = extra; } }

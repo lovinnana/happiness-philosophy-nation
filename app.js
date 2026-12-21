@@ -139,7 +139,7 @@ function nextRole(n) { const r = ROLES.find(r => n < r.need); return r ? `${r.ic
 /* ---------- 議題島 ---------- */
 function viewIsland() {
   const n = doneCount();
-  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="muted">六個會所各有一位所長。點選會所的房子進入：先看議題由來，再組隊討論，最後把想法告訴所長。</div>${online() ? `<button class="btn orange" onclick="go('board')">📢 全島發表牆</button>` : ''}<span class="chip gold">已完成 ${n}/${allClubs().length}</span></div>
+  return `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div class="muted">七個會所各有一位所長。點選會所的房子進入：先看議題由來，再組隊討論，最後把想法告訴所長。</div>${online() ? `<button class="btn orange" onclick="go('board')">📢 全島發表牆</button>` : ''}<span class="chip gold">已完成 ${n}/${allClubs().length}</span></div>
   <div class="mapwrap">${issueIslandSVG(me())}</div>
   <h3 style="margin-top:18px">會所清單</h3><div class="clubs">${CLUBS.map((c, i) => {
     const s = me().clubs[c.id], st = s && s.done ? '<span class="badge done">✅ 已完成</span>' : s && (s.reach > 0 || s.msgs.length) ? '<span class="badge doing">⏳ 進行中</span>' : '<span class="badge">🆕 尚未拜訪</span>';

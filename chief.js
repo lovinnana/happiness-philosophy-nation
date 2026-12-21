@@ -7,14 +7,30 @@ const overlap = (a, b) => { let n = 0; a.forEach(x => { if (b.has(x)) n++; }); r
 const pick = (arr, n) => arr[n % arr.length];
 
 /* 判斷學生比較靠哪一邊：和各立場的論點比對字詞 */
-function leanOf(c, text) {
-  const sides = (c.views || []).filter(v => v.tag !== '追問').slice(0, 2);
+function leanOf(c, text, n = 0) {
+  const sides = (c.views || []).filter(v => v.tag !== '追問');
   if (sides.length < 2) return null;
   const tb = bigrams(text);
   const sc = sides.map(v => v.points.reduce((s, p) => s + overlap(tb, bigrams(p)), 0) + (v.tag && text.includes(v.tag.replace('偏', '')) ? 3 : 0));
-  if (sc[0] === sc[1]) return null;
-  const me = sc[0] > sc[1] ? 0 : 1;
-  return { mine: sides[me], other: sides[1 - me] };
+  const best = Math.max(...sc);
+  if (best === 0 || sc.filter(x => x === best).length > 1) return null;
+  const me = sc.indexOf(best);
+  const others = sides.filter((_, i) => i !== me);
+  return { mine: sides[me], other: others[n % others.length] };
+}
+
+/* 有「層面」的議題（如：教育制度／老師／學生）：看學生談到哪幾層，引導去談還沒談的 */
+function layerGuide(c, text) {
+  if (!c.layers || !c.layers.length) return null;
+  const prev = (typeof clubState === 'function' ? clubState(c.id).msgs : []).filter(m => m.who === 'me' || m.who === 'mate').map(m => m.text).join(' ');
+  const all = prev + ' ' + text;
+  const hit = l => l.words.some(w => all.includes(w));
+  const nowHit = c.layers.filter(l => l.words.some(w => text.includes(w)));
+  const covered = c.layers.filter(hit), missing = c.layers.filter(l => !hit(l));
+  if (!covered.length) return '你還沒有明確說出原因落在哪一層。試著選一層開始：' + c.layers.map(l => '【' + l.name + '】').join('、') + '，你覺得最大的問題在哪裡？';
+  if (!missing.length) return '三個層面（' + c.layers.map(l => l.name).join('、') + '）你們都談到了！現在最難的一題：如果只能先改變一層，你會選哪一層？為什麼？它會怎麼帶動另外兩層？';
+  const nxt = missing[0];
+  return '到目前為止，大家談到的是【' + covered.map(l => l.name).join('、') + '】，還沒談到【' + missing.map(l => l.name).join('、') + '】。\n' + nxt.q;
 }
 
 function chiefReply(c, type, role, text, n) {
@@ -22,7 +38,7 @@ function chiefReply(c, type, role, text, n) {
   const kw = (c.keywords || []).find(k => k.k.some(w => text.includes(w)));
   const abs = ABSOLUTE.find(w => text.includes(w));
   const hasReason = REASON.some(w => text.includes(w)) || text.length > 45;
-  const lean = leanOf(c, text);
+  const lean = leanOf(c, text, n);
   const prevMine = (typeof clubState === 'function' ? clubState(c.id).msgs : []).filter(m => m.who === 'me' && m.text !== text).slice(-1)[0];
   const otherPt = lean ? pick(lean.other.points, n) : null;
   const roleName = (ROLES.find(r => r.id === role) || {}).name;
@@ -63,8 +79,8 @@ function chiefReply(c, type, role, text, n) {
   /* ③ 往下想：給下一步的方向（一個問題，不是答案） */
   const next = [];
   if (kw && n % 2 === 0) next.push(kw.r);
-  const guide = pick([...(c.hints || []), ...(c.follow || [])], n + (type === 'confuse' ? 0 : 1));
-  next.push(guide);
+  const lg = layerGuide(c, text);
+  next.push(lg || pick([...(c.hints || []), ...(c.follow || [])], n + (type === 'confuse' ? 0 : 1)));
   out.push('🧭 往下想：' + next.join('\n'));
   return out.join('\n\n');
 }

@@ -145,6 +145,15 @@ function mascot(kind, size = 100, attrs = '') {
     <ellipse cx="38" cy="110" rx="14" ry="6" fill="#6cc27a" transform="rotate(-20 38 110)"/><ellipse cx="82" cy="110" rx="14" ry="6" fill="#6cc27a" transform="rotate(20 82 110)"/>
     ${[0, 72, 144, 216, 288].map(a => `<path d="M60 62 C36 40 44 10 60 14 C76 10 84 40 60 62Z" fill="url(#${id}a)" stroke="#ff8fb5" stroke-width="2" transform="rotate(${a} 60 62)"/>`).join('')}
     <circle cx="60" cy="62" r="29" fill="#fff0f5"/>${eyes(60, 13, 6.5)}${cheeks(71, 21)}${smile(71, 6)}`;
+  } else if (kind === 'c7') { /* 小鬧鐘 */
+    d = `<defs>${lg('#9be8dd', '#3fb8aa')}</defs>
+    <path d="M60 8 v12" stroke="#e0a21a" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="8" r="4" fill="#ffd35a"/>
+    <circle cx="26" cy="26" r="15" fill="#ffd35a" stroke="#e0a21a" stroke-width="3"/><circle cx="94" cy="26" r="15" fill="#ffd35a" stroke="#e0a21a" stroke-width="3"/>
+    <ellipse cx="36" cy="113" rx="10" ry="5" fill="#2f8f84"/><ellipse cx="84" cy="113" rx="10" ry="5" fill="#2f8f84"/>
+    <circle cx="60" cy="68" r="44" fill="url(#${id}a)" stroke="#2f8f84" stroke-width="3"/><circle cx="60" cy="68" r="35" fill="#f2fffd"/>
+    <circle cx="60" cy="38" r="2.4" fill="#2f8f84"/><circle cx="90" cy="68" r="2.4" fill="#2f8f84"/><circle cx="30" cy="68" r="2.4" fill="#2f8f84"/>
+    ${eyes(62, 13, 6.5)}${cheeks(74, 22)}${smile(75, 6)}
+    <path d="M97 14 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z" fill="#ffd35a"/>`;
   } else { /* 狐狸老闆 */
     d = `<defs>${lg('#f7a04a', '#e57a26')}</defs>
     <path d="M18 56 L24 12 L52 36Z M102 56 L96 12 L68 36Z" fill="#e57a26"/><path d="M26 44 L28 22 L42 36Z M94 44 L92 22 L78 36Z" fill="#ffd9b0"/>

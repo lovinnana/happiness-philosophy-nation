@@ -55,7 +55,7 @@ const ISLANDS = [
     deco: em('🏛️', -12, -26, 58) + em('📚', 50, 6, 34) + em('🌳', -72, 14, 38) + em('💡', 36, -52, 30) + em('🧠', 0, 32, 28) },
   { id: 'shop', name: '幸福交易所', sub: '金幣換裝備', x: 835, y: 468, rx: 118, ry: 72, seed: 51, th: 'shop', locked: false, go: 'shop',
     deco: em('🏪', -22, -24, 58) + em('🛍️', 44, 2, 34) + em('🪙', -68, 16, 30) + em('🌴', 78, 20, 38) + em('🦊', 0, 32, 28) },
-  { id: 'main', name: '幸福議題島', sub: '六個會所・點我登島', x: 500, y: 340, rx: 225, ry: 118, seed: 5, th: 'main', locked: false, go: 'island', big: true,
+  { id: 'main', name: '幸福議題島', sub: '七個會所・點我登島', x: 500, y: 340, rx: 225, ry: 118, seed: 5, th: 'main', locked: false, go: 'island', big: true,
     get deco() { return castle(0, -34, .62) + [[-150, -30, '#f4a259'], [150, -30, '#6a8fd8'], [-98, 28, '#4cb5ae'], [98, 28, '#f2c14e'], [-38, 54, '#e78fb3'], [38, 54, '#8cc084']].map(([x, y, c]) => house(x, y, c, 44)).join('') + em('🌴', -208, 14, 38) + em('🌴', 208, 14, 38) + sparkle(-60, -120, 1.2, 0) + sparkle(70, -150, 1.4, 1) + sparkle(130, -90, 1, 2); } }
 ];
 const ROUTES = [['phil', 'main', -40], ['create', 'main', 40], ['think', 'main', 40], ['shop', 'main', -40]];
@@ -103,11 +103,11 @@ function travel(id) {
 }
 
 /* ---------- 議題島俯瞰圖 ---------- */
-const HOUSE_POS = [[250, 300], [500, 300], [750, 300], [250, 492], [500, 492], [750, 492]];
+const HOUSE_POS = [[250, 300], [500, 300], [750, 300], [190, 492], [395, 492], [605, 492], [810, 492]];
 function issueIslandSVG(p) {
   const cl = (p.clubs || {});
   const road = d => `<path d="${d}" fill="none" stroke="#f0dca8" stroke-width="16" stroke-linecap="round"/>`;
-  const roads = road('M500 190 V300') + road('M170 352 Q500 396 830 352') + road('M375 352 V492') + road('M625 352 V492') + road('M170 548 Q500 592 830 548') + road('M500 600 V650');
+  const roads = road('M500 190 V300') + road('M170 352 Q500 396 830 352') + road('M395 352 V492') + road('M605 352 V492') + road('M170 548 Q500 592 830 548') + road('M500 600 V650');
   const houses = CLUBS.map((c, i) => {
     const [x, y] = HOUSE_POS[i], s = cl[c.id], done = s && s.done, doing = s && (s.reach > 0 || s.msgs.length);
     const flag = done ? em('✅', 50, -16, 26) : doing ? em('⏳', 50, -16, 24) : em('⭐', 50, -16, 24);
@@ -117,7 +117,7 @@ function issueIslandSVG(p) {
       <g transform="translate(${x},${y})">${flag}</g></g>
       <g transform="translate(${x},${y + 78})"><rect x="-84" y="-16" width="168" height="44" rx="22" fill="#fff" opacity=".95"/><text text-anchor="middle" y="1" font-size="19" font-weight="800" fill="#2a2552">${c.name}</text><text text-anchor="middle" y="20" font-size="12" fill="#6a6791">${c.topic.length > 13 ? c.topic.slice(0, 12) + '…' : c.topic}</text></g></g>`;
   }).join('');
-  const trees = [[110, 330, 40], [890, 330, 40], [120, 500, 38], [880, 500, 38], [375, 262, 32], [625, 262, 32], [375, 430, 30], [625, 430, 30], [330, 625, 32], [670, 625, 32], [160, 215, 34], [840, 215, 34]].map(([x, y, s]) => em('🌴', x, y, s)).join('');
+  const trees = [[110, 330, 40], [890, 330, 40], [85, 430, 36], [915, 430, 36], [375, 262, 32], [625, 262, 32], [500, 440, 32], [500, 400, 30], [330, 625, 32], [670, 625, 32], [160, 215, 34], [840, 215, 34]].map(([x, y, s]) => em('🌴', x, y, s)).join('');
   return `<svg class="world island-view" viewBox="0 0 1000 720" role="img" aria-label="幸福議題島">
   <defs><linearGradient id="sea2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe0f5"/><stop offset="1" stop-color="#2d9fd2"/></linearGradient>
   <pattern id="wv2" width="90" height="46" patternUnits="userSpaceOnUse"><path d="M0 23 q11 -12 22 0 t22 0 t22 0 t22 0" fill="none" stroke="#fff" stroke-width="2" opacity=".28"/></pattern></defs>
