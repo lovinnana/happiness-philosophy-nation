@@ -99,8 +99,8 @@ function newCitizen() { draft = randomDraft(); go('create'); }
 function viewCreate() {
   const sw = (arr, k) => arr.map((c, i) => `<button class="sw ${draft[k] === i ? 'on' : ''}" style="background:${c}" onclick="setD('${k}',${i})" aria-label="${k}${i + 1}"></button>`).join('');
   const op = (arr, k) => arr.map((t, i) => `<button class="opt ${draft[k] === i ? 'on' : ''}" onclick="setD('${k}',${i})">${t}</button>`).join('');
-  return `<div class="card"><h2>📝 建立你的國民身分</h2><p class="muted">外貌是你自己決定的，沒有標準答案。之後完成任務還能獲得角色裝備！</p>
-  <div class="creator"><div class="preview">${avatar(draft, null, 230)}</div>
+  return `<div class="card parch createcard"><h2>📄 建立你的國民身分</h2><p class="muted">外貌是你自己決定的，沒有標準答案。之後完成任務還能獲得角色裝備！</p>
+  <div class="creator"><div class="preview"><div class="scene">${avatar(draft, null, 230)}</div></div>
   <div>
     <div class="field"><label>姓名（暱稱也可以）</label><input type="text" id="nm" maxlength="10" value="${esc(draft.name)}" oninput="draft.name=this.value" placeholder="例如：小幸福"></div>
     ${online() ? `<div class="field"><label>班級代碼（老師會告訴你，也可以之後再填）</label><input type="text" maxlength="20" value="${esc(draft.classCode || '')}" oninput="draft.classCode=this.value" placeholder="例如：高一3班"></div>` : ''}
