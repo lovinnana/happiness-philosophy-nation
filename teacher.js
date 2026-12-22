@@ -113,7 +113,7 @@ function tEditorHTML() {
     ${t.views.map((v, i) => `<div class="field"><label>立場 ${i + 1} 的名稱（例如：贊成禁止／反對禁止）</label><input type="text" maxlength="10" value="${esc(v.tag)}" oninput="TS.edit.views[${i}].tag=this.value"><textarea rows="3" placeholder="這個立場的理由，一行一個" oninput="TS.edit.views[${i}].points=lines(this.value)">${esc(L(v.points))}</textarea></div>`).join('')}
     <div class="muted">⚔️ 所長挑戰學生時，會拿「另一個立場」的理由來反駁他，所以請把兩邊最有力的理由都寫進去。</div></div>
   <div class="teambox"><b>⑤ 小隊任務與所長的引導</b>
-    ${ta('小隊任務卡（一行一項，建議 5～10 項）', L(t.tasks), 'TS.edit.tasks=lines(this.value)', 6, '每人寫下…\n訪問一位…\n列出三個…')}
+    ${ta('小隊任務卡（一行一項，建議 5 項）', L(t.tasks), 'TS.edit.tasks=lines(this.value)', 6, '每人寫下…\n訪問一位…\n列出三個…')}
     ${ta('引導提示（所長會輪流拿來引導學生往下想，一行一則）', L(t.hints), 'TS.edit.hints=lines(this.value)', 4, '試著分開想：這是「事實」還是「感覺」？', '留空會使用通用的引導題。')}
     ${ta('所長的追問題（一行一則）', L(t.follow), 'TS.edit.follow=lines(this.value)', 4, '有人可能反對你，他最有力的理由是什麼？', '留空會使用通用追問。')}
     ${ta('關鍵字回應（進階，可留空。格式：關鍵字1,關鍵字2=所長的追問）', (t.keywords || []).map(k => k.k.join(',') + '=' + k.r).join('\n'), 'TS.edit.keywords=tKw(this.value)', 3, '手機,通訊=你提到手機，手機對你來說是工具、還是陪伴？')}
