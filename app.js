@@ -67,6 +67,7 @@ function renderTop() {
   if (ui.view === 'board') crumbs += ` › <span>全島發表牆</span>`;
   if (['play', 'cats', 'riddle'].includes(ui.view)) crumbs += ' › ' + (ui.view === 'play' ? '<span>娛樂休閒島</span>' : '<button onclick="go(\'play\')">娛樂休閒島</button> › <span>' + (ui.view === 'cats' ? '找貓咪' : '哲學小猜謎') + '</span>');
   if (ui.view === 'shop') crumbs += ` › <span>幸福交易所</span>`;
+  if (ui.view === 'present') crumbs += ` › <span>發表會所</span>`;
   const r = roleOf(p);
   $('topbar').innerHTML = `<button class="logo" onclick="go('map')">🏰 幸福哲學國</button><div class="crumbs">${crumbs}</div><div class="spacer"></div>
   <span class="chip gold">💰 ${p.gold || 0}</span>
@@ -74,7 +75,7 @@ function renderTop() {
 }
 function render() {
   renderTop(); $('overlay').innerHTML = ''; document.body.classList.toggle('mapview', ui.view === 'map' || ui.view === 'island');
-  const v = { start: viewStart, create: viewCreate, map: viewMap, island: viewIsland, club: viewClub, shop: viewShop, board: viewBoard, teacher: viewTeacher, play: viewPlay, cats: viewCats, riddle: viewRiddle }[ui.view];
+  const v = { start: viewStart, create: viewCreate, map: viewMap, island: viewIsland, club: viewClub, shop: viewShop, board: viewBoard, teacher: viewTeacher, play: viewPlay, cats: viewCats, riddle: viewRiddle, present: viewPresent }[ui.view];
   $('app').innerHTML = v();
   if (ui.view === 'club') afterClub();
   if (ui.view === 'board') startBoardPoll();
@@ -234,7 +235,7 @@ function stage3Local(c, s) {
   <textarea id="inp" rows="3" maxlength="500" placeholder="在這裡寫下你的想法…（Ctrl+Enter 送出）" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))sendMsg()"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn" onclick="sendMsg()">送出給所長</button><button class="btn ghost" onclick="exportNotes()">⬇️ 匯出我的紀錄</button></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div class="check">${chk.map(([t, ok]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✅' : '⬜'} ${t}</span>`).join('')}</div>
-  ${s.done ? `<span class="badge done">✅ 這個會所已完成（金幣已領取）</span>` : `<button class="btn orange" ${ready ? '' : 'disabled'} onclick="finishClub()">🏆 完成會所任務，領取 ${GOLD_PER_CLUB} 金幣</button>`}`;
+  ${s.done ? `<span class="badge done">✅ 這個會所已完成（金幣已領取）</span> <button class="btn orange" onclick="goPresent('${c.id}')">🎤 前往發表會所，製作簡報</button>` : `<button class="btn orange" ${ready ? '' : 'disabled'} onclick="finishClub()">🏆 完成會所任務，領取 ${GOLD_PER_CLUB} 金幣</button>`}`;
 }
 function msgHTML(m, c) {
   if (m.who === 'me') return `<div class="msg me"><small>${m.type ? { confuse: '💭 困惑', opinion: '💡 意見', consensus: '🤝 小組共識' }[m.type] : ''}${m.lens && m.lens !== 'self' ? '・' + (ROLES.find(r => r.id === m.lens) || {}).name + '視角' : ''}</small>${esc(m.text)}</div>`;
@@ -265,7 +266,7 @@ function finishClub() {
   save(); renderTop();
   $('overlay').innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box"><div class="coin">🪙</div><h2>任務完成！</h2><p>${esc(c.chief.name)}說：「謝謝你認真思考，${esc(p.name)}！」</p><div class="chip gold" style="font-size:20px">💰 +${GOLD_PER_CLUB} 金幣（共 ${p.gold}）</div>
   ${newly.length ? `<h3 style="margin-top:16px">🎁 獲得新裝備</h3><div style="display:inline-block;background:#dff3fb;border-radius:18px;padding:6px">${avatar(p, p.role, 110)}</div><p><b>${newly.map(r => r.icon + r.name).join('、')}</b><br><span class="muted">${esc(newly[newly.length - 1].desc)}</span></p>` : ''}
-  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" onclick="closeModal()">留在這裡</button><button class="btn orange" onclick="go('island')">回議題島 →</button></div></div></div>`;
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" onclick="closeModal()">留在這裡</button><button class="btn ghost" onclick="go('island')">回議題島</button><button class="btn orange" onclick="goPresent('${c.id}')">🎤 前往發表會所 →</button></div></div></div>`;
   rerenderStage();
 }
 function closeModal() { $('overlay').innerHTML = ''; }

@@ -74,7 +74,7 @@ function viewIsland() {
     return `<button class="club" onclick="go('club',{clubId:'${c.id}'})"><div class="roof" style="background:${c.color}">${c.icon} ${esc(c.name)}</div>
       <div class="body"><div class="cface" style="background:${c.color}33">${mascot(mk(c), 52)}</div><div><b>${i === null ? '' : (i + 1) + '. '}${esc(c.topic)}</b><div class="muted">${esc(c.chief.name)}</div>${st}</div></div></button>`;
   };
-  return `<div class="isltop"><div class="muted">七個會所各有一位所長。點選會所的房子進入：先看議題由來、再組隊討論、最後把想法告訴所長。</div>${online() ? `<button class="btn orange" onclick="go('board')">📢 全島發表牆</button>` : ''}<span class="chip gold">已完成 ${n}/${allClubs().length}</span></div>
+  return `<div class="isltop"><div class="muted">七個會所各有一位所長。點選會所的房子進入：先看議題由來、再組隊討論、最後把想法告訴所長。</div><button class="btn orange" onclick="go('present')">🎤 發表會所</button>${online() ? `<button class="btn orange" onclick="go('board')">📢 全島發表牆</button>` : ''}<span class="chip gold">已完成 ${n}/${allClubs().length}</span></div>
   <div class="islimg"><img src="island.jpg" alt="幸福議題島">${islFx()}${islHotspots()}</div>
   <div class="islist"><h3>會所清單 🌿🌸</h3><div class="clubs">${CLUBS.map((c, i) => card(c, i)).join('')}</div>
   ${CUSTOM.length ? `<h3 style="margin-top:22px">📮 老師的新議題</h3><div class="clubs">${CUSTOM.map(c => card(c, null)).join('')}</div>` : ''}</div>`;
