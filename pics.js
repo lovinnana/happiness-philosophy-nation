@@ -20,8 +20,10 @@ const PICS = [
   ['紫洋裝', 0, 0, 0], ['藍衫青年', 1, 1, 1], ['黃毛衣', 2, 2, 3], ['光頭粉衫', 2, 1, 0], ['綠帽T', 1, 0, 1], ['銀髮奶奶', 0, 3, 1],
   ['粉衫阿嬤', 0, 3, 1], ['綠開衫', 0, 0, 0], ['藍衫大叔', 1, 2, 2], ['揮手少年', 1, 1, 1], ['橘外套', 1, 0, 3], ['長捲髮', 0, 1, 1],
   ['背心爺爺', 1, 3, 2], ['藍洋裝', 0, 0, 0], ['藍襯衫', 1, 0, 1], ['鵝黃開衫', 0, 0, 1], ['綠襯衫', 1, 1, 1], ['粉毛衣', 0, 1, 1],
-  ['綠開衫爸爸', 1, 2, 1], ['紅毛衣老師', 0, 2, 1], ['藍背心爺爺', 1, 3, 2], ['圍巾奶奶', 0, 3, 1], ['紫衫寫字板', 0, 1, 1], ['紫衫抱書', 0, 1, 1], ['紫衫指點', 0, 1, 1], ['紫衫花髮夾', 0, 1, 1], ['背包老師', 1, 1, 1], ['粉衫馬尾', 0, 1, 1], ['哨子教練', 1, 1, 1], ['工作證姐姐', 0, 2, 1], ['灰背心男孩', 1, 0, 1], ['粉帽T女孩', 0, 0, 1], ['棒球外套男孩', 1, 0, 1], ['水手服女孩', 0, 0, 0], ['黃開衫男孩', 1, 0, 0], ['吊帶褲女孩', 0, 0, 1], ['牛仔外套男孩', 1, 0, 1], ['包包頭女孩', 0, 0, 1], ['黃Polo男孩', 1, 0, 3], ['麻花辮女孩', 0, 0, 0]
+  ['綠開衫爸爸', 1, 2, 1], ['紅毛衣老師', 0, 2, 1], ['藍背心爺爺', 1, 3, 2], ['圍巾奶奶', 0, 3, 1], ['紫衫寫字板', 0, 1, 1], ['紫衫抱書', 0, 1, 1], ['紫衫指點', 0, 1, 1], ['紫衫粉紗裙', 0, 1, 1], ['背包老師', 1, 1, 1], ['粉衫馬尾', 0, 1, 1], ['哨子教練', 1, 1, 1], ['工作證姐姐', 0, 2, 1], ['灰背心男孩', 1, 0, 1], ['粉帽T女孩', 0, 0, 1], ['棒球外套男孩', 1, 0, 1], ['水手服女孩', 0, 0, 0], ['黃開衫男孩', 1, 0, 0], ['吊帶褲女孩', 0, 0, 1], ['牛仔外套男孩', 1, 0, 1], ['包包頭女孩', 0, 0, 1], ['黃Polo男孩', 1, 0, 3], ['麻花辮女孩', 0, 0, 0]
 ];
+/* 已隱藏（不再出現在選單，但舊資料仍能顯示）：紫衫寫字板、抱書、指點 */
+const PIC_HIDE = new Set([28, 29, 30]);
 const picSrc = i => 'chars/c' + String(i + 1).padStart(2, '0') + '.png';
 const PIC_SHOP = { hat: [100, 20, 34], glasses: [100, 44, 28], skirt: [62, 176, 30], bag: [152, 154, 34], phone: [148, 178, 24] };
 /* 各角色的臉／身體位置（圖片 360×540 座標）：[頭中心x, 腰中心x, 腰寬, 肩中心x, 肩寬] */
@@ -95,20 +97,20 @@ function applyPic(d, i) { const m = PICS[i]; d.pic = i; d.gender = m[1]; d.age =
 function randomDraft() {
   const r = a => Math.floor(Math.random() * a.length);
   const d = { name: '', gender: 0, age: 0, body: 1, skin: r(SKINS), hairStyle: r(HAIR_STYLES), hairColor: r(HAIR_COLORS), shirt: r(SHIRTS), eye: r(EYES) };
-  applyPic(d, r(PICS)); return d;
+  let k; do { k = r(PICS); } while (PIC_HIDE.has(k)); applyPic(d, k); return d;
 }
 function setPic(i) { applyPic(draft, i); render(); }
 function rand() { const n = draft.name, cc = draft.classCode; draft = randomDraft(); draft.name = n; draft.classCode = cc; render(); }
-const picGrid = (cur, fn) => `<div class="pgrid">${PICS.map((m, i) => `<button class="pk ${cur === i ? 'on' : ''}" onclick="${fn}(${i})" aria-label="${m[0]}"><img src="${picSrc(i)}" alt="${m[0]}" loading="lazy"><span class="nm">${m[0]}</span></button>`).join('')}</div>`;
+const picGrid = (cur, fn) => `<div class="pgrid">${PICS.map((m, i) => PIC_HIDE.has(i) ? "" : `<button class="pk ${cur === i ? 'on' : ''}" onclick="${fn}(${i})" aria-label="${m[0]}"><img src="${picSrc(i)}" alt="${m[0]}" loading="lazy"><span class="nm">${m[0]}</span></button>`).join('')}</div>`;
 
 function viewCreate() {
-  if (draft.pic == null) applyPic(draft, Math.floor(Math.random() * PICS.length));
+  if (draft.pic == null) applyPic(draft, (() => { let k; do { k = Math.floor(Math.random() * PICS.length); } while (PIC_HIDE.has(k)); return k; })());
   return `<div class="card parch createcard"><h2>📄 建立你的國民身分</h2><p class="muted">選一位喜歡的角色代表你。外貌是你自己決定的，沒有標準答案。之後完成任務還能獲得角色裝備！</p>
   <div class="creator"><div class="preview"><div class="cscene">${avatar(draft, null, 230)}</div></div>
   <div>
     <div class="field"><label>姓名（暱稱也可以）</label><input type="text" id="nm" maxlength="10" value="${esc(draft.name)}" oninput="draft.name=this.value" placeholder="例如：小幸福"></div>
     ${online() ? `<div class="field"><label>班級代碼（老師會告訴你，也可以之後再填）</label><input type="text" maxlength="20" value="${esc(draft.classCode || '')}" oninput="draft.classCode=this.value" placeholder="例如：高一3班"></div>` : ''}
-    <div class="field"><label>選擇角色（共 ${PICS.length} 位）</label>${picGrid(draft.pic, 'setPic')}</div>
+    <div class="field"><label>選擇角色（共 ${PICS.length - PIC_HIDE.size} 位）</label>${picGrid(draft.pic, 'setPic')}</div>
     <div class="row"><button class="btn ghost" onclick="rand()">🎲 隨機</button><button class="btn orange" onclick="createCitizen()">出發！前往幸福哲學國 →</button></div>
   </div></div></div>`;
 }
