@@ -14,7 +14,7 @@ body.mapview{background-image:url(side-l.jpg),url(side-r.jpg),linear-gradient(18
 .hs .tip{position:absolute;left:50%;top:6%;transform:translate(-50%,6px);opacity:0;white-space:nowrap;background:#fff8e6;border:2px solid #e2c98e;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:800;color:#6b4a14;line-height:1.5;box-shadow:0 3px 8px rgba(0,0,0,.2);transition:all .2s;pointer-events:none}
 .hs:hover .tip,.hs:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
 #mtoken{position:absolute;width:0;height:0;transition:left .85s cubic-bezier(.5,0,.3,1),top .85s cubic-bezier(.5,0,.3,1);pointer-events:none;z-index:3}
-#mtoken .tk{position:absolute;left:-30px;top:-74px;width:60px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3));animation:tkb 1.6s ease-in-out infinite;line-height:0}
+#mtoken .tk{position:absolute;left:-35px;top:-91px;width:70px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.3));animation:tkb 1.6s ease-in-out infinite;line-height:0}
 #mtoken .tk svg{width:100%;height:auto}
 #mtoken .tsh{position:absolute;left:-22px;top:-4px;width:44px;height:10px;border-radius:50%;background:rgba(0,0,0,.25);filter:blur(2px)}
 @keyframes tkb{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -80,7 +80,7 @@ function mapFx() {
 
 function mapTokenHTML(p) {
   const at = MAP_SPOTS[p.at] ? p.at : 'main', [x, y] = MAP_SPOTS[at].at;
-  return `<div id="mtoken" style="${pc(x, y)}"><div class="tsh"></div><div class="tk">${avatar(p, p.role, 60)}</div></div>`;
+  return `<div id="mtoken" style="${pc(x, y)}"><div class="tsh"></div><div class="tk">${avatar(p, p.role, 100)}</div></div>`;
 }
 function mapHotspots() {
   return ISLANDS.map(i => {
