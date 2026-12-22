@@ -44,6 +44,7 @@
 .emrow{display:flex;flex-wrap:wrap;gap:4px}
 .emrow button{border:2px solid transparent;background:#fffaf0;border-radius:10px;font-size:20px;padding:2px 6px;cursor:pointer}
 .emrow button.on{border-color:#ff9a3c;background:#fff0d4}
+.emg{display:flex;gap:8px;align-items:flex-start;margin-bottom:4px}.emg>span{flex:none;width:44px;font-size:12px;font-weight:700;color:#8a6500;padding-top:8px}.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .ins{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto;margin-top:6px}
 .ins button{text-align:left;border:1.5px dashed #d8c38e;background:#fffdf7;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:13px;line-height:1.5}
 .ins button:hover{background:#fff4d8}
@@ -70,9 +71,26 @@ const P_THEMES = [
   { n: '櫻花粉', bg: '#fff4f0', acc: '#d9607c', tx: '#4a3a3a' },
   { n: '海洋藍', bg: '#eef7fc', acc: '#2f82b8', tx: '#27415a' },
   { n: '森林綠', bg: '#f2f8ee', acc: '#4f8f48', tx: '#2f4a2c' },
-  { n: '羊皮紙', bg: '#fbf1dc', acc: '#b9782a', tx: '#5a4318' }
+  { n: '羊皮紙', bg: '#fbf1dc', acc: '#b9782a', tx: '#5a4318' },
+  { n: '薰衣草', bg: '#f5f0fc', acc: '#7a5cc7', tx: '#3d3157' },
+  { n: '夕陽橘', bg: '#fff3e6', acc: '#e8742a', tx: '#573a22' },
+  { n: '薄荷', bg: '#eefaf6', acc: '#2aa58a', tx: '#24473f' },
+  { n: '檸檬黃', bg: '#fffbe3', acc: '#c99a00', tx: '#524618' },
+  { n: '莓果紅', bg: '#fdeff3', acc: '#b8274f', tx: '#4a2230' },
+  { n: '天空藍', bg: '#eaf4ff', acc: '#3d7be0', tx: '#233a5e' },
+  { n: '蜜桃', bg: '#fff0ea', acc: '#ea7a66', tx: '#543a34' },
+  { n: '咖啡奶茶', bg: '#f6eee6', acc: '#8a5a3c', tx: '#44332a' },
+  { n: '石墨灰', bg: '#f1f2f4', acc: '#4b5563', tx: '#2b2f36' },
+  { n: '青蘋果', bg: '#f4fae6', acc: '#7aa51d', tx: '#374a14' }
 ];
-const P_EMOJI = ['🎯', '📖', '💭', '📊', '⚖️', '🔍', '🤝', '🌱', '📚', '💡', '❓', '📌', '⭐', '❤️', '🌸', '🎓'];
+const P_EMOJI_G = [
+  ['思考', ['🎯','💭','💡','❓','❗','🔍','🧠','🤔','⚖️','🧩','🔑','🕊️']],
+  ['資料', ['📖','📚','📊','📈','📉','📌','📎','📝','🗂️','🧾','📰','🔬']],
+  ['人與心', ['🤝','❤️','😊','😢','😡','🙏','👨‍👩‍👧','👫','🧑‍🤝‍🧑','🫶','🌈','✨']],
+  ['生活', ['🏫','🏠','🌱','🌸','🌳','🌍','🍚','💰','📱','🎮','⚽','🎵']],
+  ['總結', ['⭐','🏆','🎓','🚀','✅','🔔','🎉','🌟','🎁','🌻','🧭','🎤']]
+];
+const P_EMOJI = P_EMOJI_G.flatMap(g => g[1]);
 const P_KINDS = [['text', '📄 內容頁'], ['two', '⚖️ 兩欄比較'], ['data', '📊 資料頁'], ['cover', '🎬 封面／結尾']];
 let pDid = null, pSel = 0, pNew = { topic: '', club: '', mode: 'suggest' };
 
@@ -160,11 +178,11 @@ function viewPresent() {
   return `<div class="pres"><div class="card parch"><h2>🎤 發表會所：${esc(d.topic)}</h2>
   <div class="pbar"><button class="btn orange" onclick="exportPptx()">⬇️ 下載簡報（PPTX）</button><button class="btn" onclick="printDeck()">🖨️ 存成 PDF／列印</button>
     <span class="pcount ${n >= P_MIN ? 'ok' : ''}">共 ${n} 頁（至少 ${P_MIN} 頁）</span><button class="btn ghost" onclick="pDid=null;render()">← 回我的簡報</button></div>
-  <div class="pbar"><span class="muted">佈景：</span>${P_THEMES.map((t, i) => `<button class="opt ${d.theme === i ? 'on' : ''}" onclick="pTheme(${i})">${t.n}</button>`).join('')}</div>
+  <div class="pbar"><span class="muted">佈景：</span>${P_THEMES.map((t, i) => `<button class="opt ${d.theme === i ? 'on' : ''}" onclick="pTheme(${i})"><span class="sw" style="background:${t.acc}"></span>${t.n}</button>`).join('')}</div>
   <div class="pgrid2"><div><div class="plist" id="plist">${listHTML(d)}</div><button class="btn ghost" style="width:100%;margin-top:8px" onclick="pAdd()" ${n >= P_MAX ? 'disabled' : ''}>＋ 在這一頁後新增</button></div>
   <div class="pedit"><div class="slw" id="pvbox">${slideHTML(sl, th, pFoot(d))}</div>${hint}
   <div class="field"><label>頁面類型</label><div class="opts">${kinds.map(([k, t]) => `<button class="opt ${sl.k === k ? 'on' : ''}" onclick="pSet('k','${k}')">${t}</button>`).join('')}</div></div>
-  <div class="field"><label>圖示</label><div class="emrow">${P_EMOJI.map(e => `<button class="${sl.e === e ? 'on' : ''}" onclick="pSet('e','${e}')">${e}</button>`).join('')}</div></div>
+  <div class="field"><label>圖示（點一下換）</label>${P_EMOJI_G.map(g => `<div class="emg"><span>${g[0]}</span><div class="emrow">${g[1].map(e => `<button class="${sl.e === e ? 'on' : ''}" onclick="pSet('e','${e}')">${e}</button>`).join('')}</div></div>`).join('')}</div>
   ${fields}${imgRow}
   ${ins.length && sl.k !== 'cover' ? `<div class="field"><label>📥 點一下，把會所討論的內容加到這一頁</label><div class="ins">${ins.map(x => `<button onclick="pIns(${x.i})"><b>${esc(x.m.who === 'me' ? p.name : (x.m.name || '組員'))}</b>：${esc(pCut(x.m.text, 90))}</button>`).join('')}</div></div>` : ''}
   </div></div></div></div>`;
