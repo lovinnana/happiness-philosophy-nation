@@ -27,9 +27,9 @@ const FOOD_TABS = { meal: '🍚 主食', snack: '🍢 小吃', drink: '🧋 飲�
 const FOODS = [
   { id: 'f1', cat: 'meal', name: '滷肉飯', icon: '🍚', price: 70, d: '香噴噴的醬汁，配一碗白飯。' },
   { id: 'f2', cat: 'meal', name: '牛肉麵', icon: '🍜', price: 120, d: '熱湯暖到心裡，大份量！' },
-  { id: 'f3', cat: 'meal', name: '小籠包', icon: '🥟', price: 100, d: '一咬湯汁會噴出來，小心燙。' },
+  { id: 'f3', cat: 'meal', name: '小籠包', icon: '<svg viewBox="0 0 64 64" width="1em" height="1em" style="vertical-align:-0.12em"><ellipse cx="32" cy="50" rx="27" ry="8" fill="#b98a52"/><rect x="5" y="36" width="54" height="14" fill="#d2a468"/><ellipse cx="32" cy="36" rx="27" ry="8" fill="#e4b87a"/><path d="M10 40v8M22 42v8M34 43v8M46 42v8M54 40v8" stroke="#b98a52" stroke-width="1.5"/><path d="M14 36c0-14 8-24 18-24s18 10 18 24c-6 4-30 4-36 0z" fill="#fffaf0" stroke="#e6d5b8" stroke-width="1.5"/><path d="M32 12c-1-3 1-5 3-5M32 12l-8 6M32 12l8 6M32 12l-3 8M32 12l3 8" stroke="#e6d5b8" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M20 15q-3-5 0-8M44 15q3-5 0-8" stroke="#cfe6f0" stroke-width="2" fill="none" stroke-linecap="round"/></svg>', price: 100, d: '一咬湯汁會噴出來，小心燙。' },
   { id: 'f4', cat: 'meal', name: '飯糰', icon: '🍙', price: 50, d: '福利社排隊也想吃到的那一顆。' },
-  { id: 'f5', cat: 'meal', name: '蛋餅', icon: '🥞', price: 45, d: '早餐店的經典，現煎熱呼呼。' },
+  { id: 'f5', cat: 'meal', name: '蛋餅', icon: '🌯', price: 45, d: '早餐店的經典，現煎熱呼呼。' },
   { id: 'f6', cat: 'snack', name: '蔥抓餅', icon: '🫓', price: 50, d: '酥脆多層，加蛋更滿足。' },
   { id: 'f7', cat: 'snack', name: '鹽酥雞', icon: '🍗', price: 80, d: '外酥內嫩，再撒點胡椒鹽。' },
   { id: 'f8', cat: 'snack', name: '地瓜球', icon: '🍡', price: 40, d: '外脆內Q，一顆接一顆停不下來。' },

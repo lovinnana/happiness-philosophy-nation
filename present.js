@@ -280,3 +280,26 @@ async function exportPptx() {
   try { await px.writeFile({ fileName: (d.topic + '-簡報').replace(/[\\/:*?"<>|]/g, '') + '.pptx' }); toast('✅ 簡報已下載！'); }
   catch (e) { toast('下載失敗，請改用「存成 PDF」'); }
 }
+
+/* ===== 發表會所：獨立成地圖上的一個地點 ===== */
+ISLANDS.push({ id: 'present', name: '發表會所', sub: '製作並下載簡報', x: 690, y: 635, rx: 60, ry: 20, seed: 71, th: 'shop', locked: false, go: 'present' });
+MAP_SPOTS.present = { box: [630, 540, 770, 672], at: [700, 640] };
+(function () {
+  const _fx = window.mapFx;
+  window.mapFx = function () {
+    const art = `<svg class="mapfx" viewBox="0 0 ${MAPW} ${MAPH}" preserveAspectRatio="none" aria-hidden="true">
+      <g transform="translate(700,606) scale(1.2)">
+        <ellipse cx="0" cy="14" rx="66" ry="17" fill="#8fd0d8" opacity=".55"/>
+        <ellipse cx="0" cy="8" rx="58" ry="14" fill="#a9754a"/><ellipse cx="0" cy="3" rx="58" ry="13" fill="#f3e0a8"/><ellipse cx="0" cy="1" rx="50" ry="9" fill="#9fd47a"/>
+        <rect x="-30" y="-30" width="60" height="30" rx="3" fill="#fff8e8" stroke="#b98a52" stroke-width="2"/>
+        <path d="M-36 -30 L0 -52 L36 -30Z" fill="#e0707f" stroke="#a84657" stroke-width="2"/>
+        <rect x="-21" y="-26" width="42" height="21" rx="2" fill="#fff" stroke="#9db8d8" stroke-width="1.5"/>
+        <path d="M-15 -11 l8 -6 l7 4 l9 -8 l8 6" fill="none" stroke="#f4a259" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="-3" y="-5" width="6" height="5" fill="#b98a52"/>
+        <path d="M0 -52 v-12" stroke="#7a5c3e" stroke-width="2"/><path d="M0 -64 l14 4 l-14 4Z" fill="#ffd34d"/>
+        <text x="40" y="-6" font-size="16">🎤</text>
+      </g>
+      <rect x="640" y="638" width="120" height="30" rx="9" fill="#fbefd0" stroke="#b98a52" stroke-width="2.5"/><text x="700" y="659" text-anchor="middle" font-size="19" font-weight="800" fill="#5a3d1a" font-family="Microsoft JhengHei,sans-serif">發表會所</text></svg>`;
+    return _fx() + art;
+  };
+})();
