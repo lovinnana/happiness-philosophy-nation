@@ -23,26 +23,71 @@ const PICS = [
 ];
 const picSrc = i => 'chars/c' + String(i + 1).padStart(2, '0') + '.png';
 const PIC_SHOP = { hat: [100, 20, 34], glasses: [100, 44, 28], skirt: [62, 176, 30], bag: [152, 154, 34], phone: [148, 178, 24] };
+/* 各角色的臉／身體位置（圖片 360×540 座標）：[頭中心x, 腰中心x, 腰寬, 肩中心x, 肩寬] */
+const PIC_GEO = [[179, 178, 199, 177, 189], [178, 183, 192, 175, 70], [187, 178, 151, 188, 104], [198, 190, 161, 196, 83], [181, 184, 233, 181, 88], [175, 180, 175, 184, 136], [184, 183, 151, 177, 120], [173, 171, 189, 177, 65], [178, 176, 187, 185, 105], [189, 186, 161, 193, 44], [178, 182, 172, 180, 74], [174, 181, 203, 173, 119], [183, 179, 169, 181, 126], [186, 185, 175, 186, 95], [179, 180, 217, 185, 73], [189, 203, 147, 192, 75], [189, 182, 240, 186, 128], [181, 186, 136, 175, 158], [177, 185, 239, 177, 127], [176, 179, 140, 180, 131], [186, 187, 123, 183, 47], [176, 181, 106, 178, 43], [180, 174, 125, 188, 115], [189, 182, 104, 193, 80]];
+function picGear(i, Wn) {
+  const [hx0, wx, ww0, sx, sw0] = PIC_GEO[i], hx = Math.max(165, Math.min(200, hx0));
+  const ww = Math.max(100, Math.min(170, ww0)), sw = Math.max(110, Math.min(150, sw0 + 40));
+  const T = 8, EY = 62, SY = 118, WY = 262, HM = 372;
+  const it = s => SHOP.find(x => x.id === Wn[s]);
+  const ol = (c, w = 3.5) => `fill="${c}" stroke="${shade(c, -75)}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  let back = '', front = '';
+  const bag = it('bag');
+  if (bag && bag.id === 'bg1') {
+    back += `<rect x="${sx - sw / 2 - 7}" y="${SY - 6}" width="${sw + 14}" height="200" rx="34" ${ol(bag.color)}/><path d="M${sx - 24} ${SY - 6} q24 -26 48 0" fill="none" stroke="${shade(bag.color, -75)}" stroke-width="6" stroke-linecap="round"/>`;
+    [-1, 1].forEach(d => { front += `<path d="M${sx + d * sw * 0.27} ${SY - 4} Q${sx + d * sw * 0.34} ${SY + 70} ${sx + d * sw * 0.3} ${SY + 130}" fill="none" stroke="${shade(bag.color, -75)}" stroke-width="17" stroke-linecap="round"/><path d="M${sx + d * sw * 0.27} ${SY - 4} Q${sx + d * sw * 0.34} ${SY + 70} ${sx + d * sw * 0.3} ${SY + 130}" fill="none" stroke="${bag.color}" stroke-width="11" stroke-linecap="round"/>`; });
+  }
+  const sk = it('skirt');
+  if (sk) {
+    const wh = ww * 0.34, hh = sk.id === "sk2" ? ww * 0.82 : ww * 0.6, c = sk.color;
+    if (sk.id === 'sk1') {
+      front += `<path d="M${wx - wh} ${WY} L${wx + wh} ${WY} L${wx + hh} ${HM} L${wx - hh} ${HM}Z" ${ol(c)}/>`;
+      for (let k = 1; k < 9; k++) { const t = k / 9; front += `<path d="M${wx - wh + 2 * wh * t} ${WY + 4} L${wx - hh + 2 * hh * t} ${HM - 3}" stroke="${shade(c, -40)}" stroke-width="2.4" opacity=".6"/>`; }
+      front += `<path d="M${wx - wh - 1} ${WY + 40} h${2 * wh + 2}M${wx - wh - 6} ${WY + 80} h${2 * wh + 12}" stroke="${shade(c, 40)}" stroke-width="3" opacity=".55"/><rect x="${wx - wh - 2}" y="${WY - 8}" width="${2 * wh + 4}" height="16" rx="6" ${ol(shade(c, -25), 3)}/>`;
+    } else {
+      let hem = ''; const n = 7; for (let k = 0; k < n; k++) { const x1 = wx + hh - (2 * hh * k) / n, x2 = wx + hh - (2 * hh * (k + 1)) / n; hem += ` Q${(x1 + x2) / 2} ${HM + 26} ${x2} ${HM - 4}`; }
+      front += `<path d="M${wx - wh} ${WY} L${wx + wh} ${WY} L${wx + hh} ${HM - 4}${hem}Z" ${ol(c)}/><path d="M${wx - wh * 0.6} ${WY + 6} Q${wx - hh * 0.55} ${WY + 60} ${wx - hh * 0.7} ${HM - 14} M${wx + wh * 0.6} ${WY + 6} Q${wx + hh * 0.55} ${WY + 60} ${wx + hh * 0.7} ${HM - 14} M${wx} ${WY + 10} V${HM - 10}" stroke="${shade(c, -35)}" stroke-width="2.4" fill="none" opacity=".55"/><rect x="${wx - wh - 2}" y="${WY - 8}" width="${2 * wh + 4}" height="16" rx="6" ${ol(shade(c, 30), 3)}/>`;
+    }
+  }
+  if (bag && bag.id === 'bg2') {
+    front += `<path d="M${sx - sw * 0.3} ${SY - 4} L${wx + ww * 0.42} ${WY + 40}" stroke="${shade(bag.color, -75)}" stroke-width="13" stroke-linecap="round"/><path d="M${sx - sw * 0.3} ${SY - 4} L${wx + ww * 0.42} ${WY + 40}" stroke="${bag.color}" stroke-width="8" stroke-linecap="round"/>
+      <rect x="${wx + ww * 0.42 - 34}" y="${WY + 22}" width="74" height="60" rx="14" ${ol(bag.color)}/><path d="M${wx + ww * 0.42 - 32} ${WY + 40} Q${wx + ww * 0.42 + 3} ${WY + 58} ${wx + ww * 0.42 + 38} ${WY + 40}" fill="none" stroke="${shade(bag.color, -75)}" stroke-width="3"/><circle cx="${wx + ww * 0.42 + 3}" cy="${WY + 52}" r="5" fill="#ffe08a" stroke="${shade(bag.color, -75)}" stroke-width="2"/>`;
+  }
+  const ph = it('phone');
+  if (ph) { const px = wx + ww * 0.5 + 6, py = WY + 70; front += `<g transform="rotate(-8 ${px} ${py})"><rect x="${px - 15}" y="${py - 28}" width="30" height="56" rx="7" ${ol('#2a2d36', 3)}/><rect x="${px - 11}" y="${py - 22}" width="22" height="40" rx="3" fill="#8fd3ff"/><path d="M${px - 11} ${py - 6} l22 -12" stroke="#fff" stroke-width="3" opacity=".5"/></g>`; }
+  const gl = it('glasses');
+  if (gl) {
+    const gy = EY + 4, c = gl.color;
+    if (gl.id === 'gl1') front += `<circle cx="${hx - 24}" cy="${gy}" r="19" fill="#fff" fill-opacity=".18" stroke="${c}" stroke-width="4"/><circle cx="${hx + 24}" cy="${gy}" r="19" fill="#fff" fill-opacity=".18" stroke="${c}" stroke-width="4"/><path d="M${hx - 5} ${gy - 2} q5 -5 10 0M${hx - 43} ${gy - 4} l-9 -3M${hx + 43} ${gy - 4} l9 -3" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    if (gl.id === 'gl2') front += `<rect x="${hx - 46}" y="${gy - 14}" width="40" height="28" rx="12" fill="${c}" stroke="#000" stroke-width="2"/><rect x="${hx + 6}" y="${gy - 14}" width="40" height="28" rx="12" fill="${c}" stroke="#000" stroke-width="2"/><path d="M${hx - 6} ${gy - 6} h12M${hx - 46} ${gy - 8} l-8 -3M${hx + 46} ${gy - 8} l8 -3" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M${hx - 38} ${gy - 8} l10 -4M${hx + 14} ${gy - 8} l10 -4" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/>`;
+    if (gl.id === 'gl3') { const heart = x => `<path d="M${x} ${gy + 16} C${x - 30} ${gy - 4} ${x - 22} ${gy - 24} ${x} ${gy - 8} C${x + 22} ${gy - 24} ${x + 30} ${gy - 4} ${x} ${gy + 16}Z" fill="${c}" fill-opacity=".55" stroke="${shade(c, -70)}" stroke-width="4" stroke-linejoin="round"/>`; front += heart(hx - 26) + heart(hx + 26) + `<path d="M${hx - 6} ${gy - 6} q6 -5 12 0" stroke="${shade(c, -70)}" stroke-width="4" fill="none" stroke-linecap="round"/>`; }
+  }
+  const ht = it('hat');
+  if (ht) {
+    const c = ht.color;
+    if (ht.id === 'hat1') front += `<path d="M${hx - 43} ${EY - 10} Q${hx - 46} ${T - 2} ${hx} ${T - 2} Q${hx + 46} ${T - 2} ${hx + 43} ${EY - 10}Z" ${ol(c)}/><path d="M${hx} ${T} Q${hx + 8} ${EY - 30} ${hx + 4} ${EY - 12}" fill="none" stroke="${shade(c, -45)}" stroke-width="3"/><circle cx="${hx}" cy="${T}" r="5" fill="${shade(c, -30)}"/><path d="M${hx - 34} ${EY - 12} Q${hx + 30} ${EY - 30} ${hx + 74} ${EY - 4} Q${hx + 30} ${EY + 2} ${hx - 34} ${EY - 12}Z" ${ol(shade(c, -28))}/>`;
+    if (ht.id === 'hat2') front += `<path d="M${hx - 43} ${EY - 26} Q${hx - 46} ${T + 14} ${hx} ${T + 14} Q${hx + 46} ${T + 14} ${hx + 43} ${EY - 26}Z" ${ol(c)}/><rect x="${hx - 45}" y="${EY - 34}" width="90" height="24" rx="10" ${ol(shade(c, 30))}/>` + [-36, -18, 0, 18, 36].map(x => `<path d="M${hx + x} ${EY - 32} v20" stroke="${shade(c, -30)}" stroke-width="3" opacity=".6"/>`).join('') + `<circle cx="${hx}" cy="${T + 12}" r="10" ${ol("#fff", 3)}/>`;
+    if (ht.id === 'hat3') front += `<g transform="rotate(-9 ${hx} ${T + 20})"><ellipse cx="${hx + 6}" cy="${T + 24}" rx="54" ry="21" ${ol(c)}/><path d="M${hx - 43} ${T + 26} Q${hx + 8} ${T + 46} ${hx + 66} ${T + 26}" fill="none" stroke="${shade(c, -45)}" stroke-width="4"/><circle cx="${hx + 8}" cy="${T + 4}" r="5" fill="${shade(c, -40)}"/></g>`;
+  }
+  return [back, front];
+}
 
 const _avatarOld = window.avatar;
 window.avatar = function (p, roleId, size = 160) {
   if (p == null || p.pic == null || !PICS[p.pic]) return _avatarOld(p, roleId, size);
   const small = size < 100, W = p.worn || {}, em = (x, y, s, ch) => `<text x="${x}" y="${y + s * 0.35}" font-size="${s}" text-anchor="middle">${ch}</text>`;
   let ov = '';
-  Object.keys(PIC_SHOP).forEach(slot => {
-    const it = SHOP.find(i => i.id === W[slot]); if (!it) return;
-    const [x, y, s] = PIC_SHOP[slot]; ov += em(x, y, s, it.icon);
-  });
+  const [gBack, gFront] = picGear(p.pic, W), hxv = 13.3 + Math.max(165, Math.min(200, PIC_GEO[p.pic][0])) * 0.4815;
   const role = ROLES.find(r => r.id === roleId);
   if (role) {
     if (roleId === 'leader' && !W.hat) ov += em(100, 8, small ? 30 : 34, '👑');
     const [cx, cy, r] = small ? [130, 80, 10] : [154, 232, 17];
     ov += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff8e6" stroke="#e2c98e" stroke-width="2"/>` + em(cx, cy, r * 1.15, role.icon);
   }
-  const vb = small ? '65 0 70 91' : '0 0 200 260';
+  const vb = small ? `${(hxv - 35).toFixed(1)} 0 70 91` : '0 0 200 260';
   return `<svg viewBox="${vb}" width="${size}" height="${size * 1.3}" role="img" aria-label="頭像">
     ${small ? '' : '<ellipse cx="100" cy="253" rx="52" ry="5" fill="#000" opacity=".1"/>'}
-    <image href="${picSrc(p.pic)}" x="13.3" y="0" width="173.4" height="260" preserveAspectRatio="xMidYMax meet"/>${ov}</svg>`;
+    <g transform="translate(13.3 0) scale(0.4815)">${gBack}<image href="${picSrc(p.pic)}" x="0" y="0" width="360" height="540"/>${gFront}</g>${ov}</svg>`;
 };
 
 function applyPic(d, i) { const m = PICS[i]; d.pic = i; d.gender = m[1]; d.age = m[2]; d.body = m[3]; }
