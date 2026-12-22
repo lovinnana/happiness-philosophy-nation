@@ -33,6 +33,10 @@
 .sl img.pic{position:absolute;right:4cqw;top:12cqw;max-width:33cqw;max-height:32cqw;border-radius:1.2cqw;box-shadow:0 .6cqw 1.6cqw rgba(0,0,0,.25);background:#fff}
 .sl.cover{align-items:center;justify-content:center;text-align:center}
 .sl.cover:before{width:100%;height:2.4cqw;top:auto;bottom:0}
+.sl.cover.hascov{background-size:cover!important;background-position:center!important}
+.sl.cover .cpanel{background:rgba(255,255,255,.84);border-radius:2cqw;padding:2.4cqw 5cqw;max-width:84%;box-shadow:0 .6cqw 2cqw rgba(0,0,0,.2)}
+.sl.cover.hascov:before{z-index:1}
+.pdeck .cvth{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:6px;display:block}
 .sl .em{font-size:5cqw;line-height:1;margin-right:1cqw}
 .sl.cover .em{display:block;font-size:11cqw;margin:0 0 1cqw}
 .sl.cover h3{font-size:6.4cqw;margin-bottom:2.4cqw}
@@ -145,7 +149,7 @@ function slideHTML(sl, th, foot) {
   const css = `background:${th.bg};--acc:${th.acc};--tx:${th.tx}`;
   const lines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
   const ul = t => `<ul>${lines(t).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-  if (sl.k === 'cover') return `<div class="sl cover" style="${css}"><span class="em">${esc(sl.e || '')}</span><h3>${esc(sl.t || '')}</h3><p>${esc(lines(sl.b).join('\n'))}</p></div>`;
+  if (sl.k === 'cover') { const bg = sl.img ? `;background-image:url(${sl.img})` : ''; return `<div class="sl cover ${sl.img ? 'hascov' : ''}" style="${css}${bg}"><div class="${sl.img ? 'cpanel' : ''}"><span class="em">${esc(sl.e || '')}</span><h3>${esc(sl.t || '')}</h3><p>${esc(lines(sl.b).join('\n'))}</p></div></div>`; }
   const img = sl.img ? `<img class="pic" src="${sl.img}" alt="">` : '';
   let inner;
   if (sl.k === 'two') inner = `<div class="cols"><div class="col"><h4>${esc(sl.l || '')}</h4>${ul(sl.b)}</div><div class="col"><h4>${esc(sl.r || '')}</h4>${ul(sl.b2)}</div></div>`;
@@ -174,7 +178,7 @@ function viewPresent() {
   else if (sl.k === 'data') fields = `<div class="field"><label>標題</label><input type="text" maxlength="40" value="${esc(sl.t)}" oninput="pInput('t',this.value)"></div>
     <div class="field"><label>資料重點</label>${ta('pbody', sl.b, "pInput('b',this.value)")}</div><div class="field"><label>資料來源</label><input type="text" maxlength="120" value="${esc(sl.b2)}" oninput="pInput('b2',this.value)"></div>`;
   else fields = `<div class="field"><label>標題</label><input type="text" maxlength="40" value="${esc(sl.t)}" oninput="pInput('t',this.value)"></div><div class="field"><label>內容（一行就是一個重點）</label>${ta('pbody', sl.b, "pInput('b',this.value)")}</div>`;
-  const imgRow = sl.k === 'cover' || sl.k === 'two' ? '' : `<div class="field"><label>🖼️ 圖片（圖表、截圖、照片，選填）</label><div class="row"><input type="file" accept="image/*" onchange="pImg(this)">${sl.img ? '<button class="btn ghost" onclick="pImgDel()">移除圖片</button>' : ''}</div></div>`;
+  const imgRow = sl.k === 'two' ? '' : `<div class="field"><label>${sl.k === 'cover' ? '🖼️ 上傳議題封面圖片（會當作封面背景，選填）' : '🖼️ 圖片（圖表、截圖、照片，選填）'}</label><div class="row"><input type="file" accept="image/*" onchange="pImg(this)">${sl.img ? '<button class="btn ghost" onclick="pImgDel()">移除圖片</button>' : ''}</div></div>`;
   return `<div class="pres"><div class="card parch"><h2>🎤 發表會所：${esc(d.topic)}</h2>
   <div class="pbar"><button class="btn orange" onclick="exportPptx()">⬇️ 下載簡報（PPTX）</button><button class="btn" onclick="printDeck()">🖨️ 存成 PDF／列印</button>
     <span class="pcount ${n >= P_MIN ? 'ok' : ''}">共 ${n} 頁（至少 ${P_MIN} 頁）</span><button class="btn ghost" onclick="pDid=null;render()">← 回我的簡報</button></div>
@@ -191,7 +195,7 @@ function presentHome(p) {
   const decks = pDecks(), cl = allClubs();
   return `<div class="pres"><div class="card parch"><h2>🎤 發表會所</h2>
   <p class="muted">一個小組自由選一個議題，一起把「思考」和「蒐集到的資料分析」做成簡報。第 1 頁是封面（放主題），第 2 頁起開始分析。<b>至少要 ${P_MIN} 頁</b>，可以更多。你們可以自己安排，也可以用我們提供的建議排版。完成後能下載。</p>
-  ${decks.length ? `<h3>📄 我的簡報</h3><div class="pdecks">${decks.map(d => `<div class="pdeck"><b>${esc(d.topic)}</b><div class="muted">${d.slides.length} 頁・${new Date(d.created).toLocaleDateString()}</div><div class="row" style="margin-top:8px"><button class="btn" onclick="pOpen('${d.id}')">✏️ 繼續編輯</button><button class="btn ghost" onclick="pRemove('${d.id}')">🗑 刪除</button></div></div>`).join('')}</div>` : ''}
+  ${decks.length ? `<h3>📄 我的簡報</h3><div class="pdecks">${decks.map(d => `<div class="pdeck">${d.slides[0] && d.slides[0].img ? `<img class="cvth" src="${d.slides[0].img}" alt="">` : ''}<b>${esc(d.topic)}</b><div class="muted">${d.slides.length} 頁・${new Date(d.created).toLocaleDateString()}</div><div class="row" style="margin-top:8px"><button class="btn" onclick="pOpen('${d.id}')">✏️ 繼續編輯</button><button class="btn ghost" onclick="pRemove('${d.id}')">🗑 刪除</button></div></div>`).join('')}</div>` : ''}
   <h3>➕ 建立新簡報</h3>
   <div class="field"><label>1. 選擇議題（點選會所的議題，或自己訂題目）</label><div class="pchips">${cl.map(x => `<button class="opt ${pNew.club === x.id ? 'on' : ''}" onclick="pSetNew('club','${x.id}')">${x.icon} ${esc(x.topic)}</button>`).join('')}</div></div>
   <div class="field"><label>或：我們自己訂題目</label><input type="text" maxlength="40" value="${esc(pNew.topic)}" oninput="pTopicInput(this.value)" placeholder="例如：校園該不該禁止使用手機？"></div>
@@ -224,7 +228,7 @@ function pImg(inp) {
   rd.onload = () => {
     const im = new Image();
     im.onload = () => {
-      const k = Math.min(1, 800 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+      const mx = pCurDeck().slides[pSel].k === 'cover' ? 1280 : 800, k = Math.min(1, mx / Math.max(im.width, im.height)), cv = document.createElement('canvas');
       cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
       const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
       const d = pCurDeck(); d.slides[pSel].img = cv.toDataURL('image/jpeg', 0.72);
@@ -271,6 +275,7 @@ async function exportPptx() {
   d.slides.forEach(sl => {
     const s1 = px.addSlide(); s1.background = { color: hex(th.bg) };
     if (sl.k === 'cover') {
+      if (sl.img) { s1.addImage({ data: sl.img, x: 0, y: 0, w: 13.33, h: 7.5, sizing: { type: 'cover', w: 13.33, h: 7.5 } }); s1.addShape(px.ShapeType.roundRect, { x: 1.0, y: 0.8, w: 11.33, h: 5.9, fill: { color: 'FFFFFF', transparency: 16 }, line: { color: 'FFFFFF', transparency: 100 }, rectRadius: 0.3 }); }
       s1.addShape(px.ShapeType.rect, { x: 0, y: 7.1, w: 13.33, h: 0.4, fill: { color: hex(th.acc) }, line: { color: hex(th.acc) } });
       s1.addText(sl.e || '', { x: 0, y: 1.0, w: 13.33, h: 1.4, align: 'center', fontSize: 66, fontFace: F });
       s1.addText(sl.t || '', { x: 0.8, y: 2.5, w: 11.7, h: 1.4, align: 'center', fontSize: 44, bold: true, color: hex(th.acc), fontFace: F, fit: 'shrink' });
