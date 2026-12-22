@@ -73,7 +73,7 @@ function renderTop() {
   <button class="chip btn" onclick="showProfile()"><span style="display:inline-block;width:26px;height:30px;overflow:hidden;border-radius:50%;background:#dff3fb">${avatar(p, p.role, 26).replace('<svg ', '<svg style="margin-top:-2px" ')}</span>${esc(p.name)}${r ? ' · ' + r.icon + r.name : ''}</button>`;
 }
 function render() {
-  renderTop(); $('overlay').innerHTML = '';
+  renderTop(); $('overlay').innerHTML = ''; document.body.classList.toggle('mapview', ui.view === 'map');
   const v = { start: viewStart, create: viewCreate, map: viewMap, island: viewIsland, club: viewClub, shop: viewShop, board: viewBoard, teacher: viewTeacher, play: viewPlay, cats: viewCats, riddle: viewRiddle }[ui.view];
   $('app').innerHTML = v();
   if (ui.view === 'club') afterClub();
