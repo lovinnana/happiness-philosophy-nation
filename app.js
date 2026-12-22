@@ -74,7 +74,7 @@ function renderTop() {
 }
 function render() {
   renderTop(); $('overlay').innerHTML = ''; document.body.classList.toggle('mapview', ui.view === 'map' || ui.view === 'island');
-  const v = { start: viewStart, create: viewCreate, map: viewMap, island: viewIsland, club: viewClub, shop: viewShop, board: viewBoard, teacher: viewTeacher, play: viewPlay, cats: viewCats, riddle: viewRiddle }[ui.view];
+  const v = { start: viewStart, create: viewCreate, map: viewMap, island: viewIsland, club: viewClub, shop: viewShop, board: viewBoard, teacher: viewTeacher, play: viewPlay, cats: viewCats, riddle: viewRiddle, look: viewLook }[ui.view];
   $('app').innerHTML = v();
   if (ui.view === 'club') afterClub();
   if (ui.view === 'board') startBoardPoll();
