@@ -1,7 +1,7 @@
 /* 幸福哲學國 ─ 娛樂休閒島：腦力激盪小遊戲（找貓咪、哲學小猜謎） */
 const PLAY_GOLD = 100;
 const CAT_SIZES = [5, 6, 7, 8, 9];
-const CAT_COLORS = ['#ffb3ba', '#ffd9a8', '#fff3a0', '#b9f0c4', '#a9dcff', '#d5bcff', '#ffc4ec', '#cbd9b0', '#e3c9a4'];
+const CAT_COLORS = ['#ff9eb5', '#ffc98a', '#ffe66d', '#8ee6a6', '#7cc8ff', '#c9a6ff', '#ff9ee0', '#b7d97a', '#e0b890'];
 
 (function () {
   const st = document.createElement('style');
@@ -19,6 +19,49 @@ const CAT_COLORS = ['#ffb3ba', '#ffd9a8', '#fff3a0', '#b9f0c4', '#a9dcff', '#d5b
 .riddlechips button.on{border-color:#ff8a4c;background:#fff1de}.riddlechips button.ok{background:#d8f3dc;border-color:#7bc67b}
 .rbox{font-size:20px;line-height:1.8;background:#fff8e6;border-radius:18px;padding:16px 18px}
 .rinput{width:100%;font-size:20px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;margin:10px 0}
+`;
+  st.textContent += `
+.catcard{background:linear-gradient(180deg,#fff,#fff4fb 60%,#eef7ff)}
+.cattitle .wig{display:inline-block;animation:wig 1.6s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg) translateY(-3px)}}
+.mascotbar{display:flex;align-items:center;gap:12px;margin:10px auto;max-width:520px}
+.mface{font-size:58px;line-height:1;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 4px #0002)}
+.mface.happy,.mface.love,.mface.win{animation:hop .6s ease-in-out 2}
+.mface.sad,.mface.worried{animation:shk .5s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-16px) scale(1.15)}}
+.msay{flex:1;position:relative;background:#fff;border:2px solid #ffd0e8;border-radius:18px;padding:10px 14px;font-weight:700;color:#5a3b6b;box-shadow:0 3px 0 #ffd0e8}
+.msay:before{content:'';position:absolute;left:-9px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:#ffd0e8;border-left:0}
+.side{display:flex;flex-direction:column;align-items:center;gap:2px}
+.hearts{font-size:22px;letter-spacing:2px;white-space:nowrap}.hearts .hon{display:inline-block;animation:beat 1.2s infinite}.hearts .hoff{opacity:.6}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.snd{border:0;background:#fff;border-radius:999px;padding:2px 10px;font-size:16px;box-shadow:0 1px 3px #0002;cursor:pointer}
+.pawbar{display:flex;justify-content:center;align-items:center;gap:3px;margin:4px 0}
+.pw{font-size:20px;filter:grayscale(1);opacity:.35;transition:all .3s}.pw.on{filter:none;opacity:1;transform:scale(1.2) rotate(-8deg)}
+.oops{max-width:520px;margin:8px auto;background:#fff1f6;border:2px dashed #ff9ec4;color:#a4305f;border-radius:14px;padding:8px 12px;text-align:center;font-size:14px}
+.catwrap{position:relative;max-width:540px;margin:0 auto}
+.catgrid{border-radius:18px!important;box-shadow:0 8px 0 #3b335833,0 14px 24px #6c5ce733}
+.catgrid.won{animation:wiggle .9s ease-in-out 1}
+.catgrid.lost .catcell{filter:saturate(.6)}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.2deg) scale(1.02)}75%{transform:rotate(1.2deg) scale(1.02)}}
+.catcell:hover{transform:scale(1.07);z-index:2;box-shadow:0 0 0 2px #fff,0 4px 10px #0003}
+.catcell:active{transform:scale(.92)}
+.catcell{position:relative}
+.catcell .cat{display:inline-block;filter:drop-shadow(0 2px 2px #0003)}
+.cat.pop{animation:popin .55s cubic-bezier(.2,1.7,.4,1)}
+@keyframes popin{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
+.cat.dance{animation:dance 1s ease-in-out infinite}
+@keyframes dance{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-6px) rotate(6deg)}}
+.cat.peek{animation:popin .6s both;opacity:.85}
+.fxp{position:absolute;font-size:20px;pointer-events:none;animation:floatup 1.2s ease-out both;z-index:5}
+@keyframes floatup{0%{transform:translateY(0) scale(.5);opacity:0}20%{opacity:1}100%{transform:translateY(-70px) scale(1.3);opacity:0}}
+.conf{position:fixed;top:-40px;z-index:100;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.winbox{max-width:520px;margin:12px auto;text-align:center;background:linear-gradient(135deg,#fff7c9,#ffe0f0);border:3px solid #ffd45c;border-radius:22px;padding:12px}
+.bigemoji{font-size:48px;animation:hop .7s ease-in-out infinite}
+.coinpop{font-size:18px;animation:popin .7s .3s both}
+.losebox{max-width:520px;margin:12px auto;text-align:center;background:#eef4ff;border:2px solid #b8cffb;border-radius:18px;padding:12px;color:#34548f}
+details.rules summary{cursor:pointer;font-weight:700;color:#6c5ce7;margin:6px 0}
 `;
   document.head.appendChild(st);
 })();
@@ -116,8 +159,10 @@ let G = null;
 function openCats(n) {
   const ps = playState();
   n = n || CAT_SIZES.find(s => !ps.cats[s]) || 7;
-  G = genCats(n); ui = { view: 'cats', clubId: null, step: 0, n }; render(); window.scrollTo(0, 0);
+  G = genCats(n); initCatMood(); ui = { view: 'cats', clubId: null, step: 0, n }; render(); window.scrollTo(0, 0);
 }
+function initCatMood() { G.faces = []; G.mood = 'idle'; G.say = pickSay(SAY.start); G.streak = 0; G.pop = -1; }
+function openCatsSilent(n) { G = genCats(n); initCatMood(); }
 function catReasons(i) {
   const n = G.n, r = Math.floor(i / n), c = i % n, out = [];
   for (let k = 0; k < n * n; k++) {
@@ -130,30 +175,95 @@ function catReasons(i) {
   }
   return [...new Set(out)];
 }
+const CAT_FACES = ['🐱', '😺', '😸', '😻', '🐈', '🐈‍⬛'];
+const SAY = {
+  start: ['喵～今天也一起動動腦吧！', '我是小貓老師，一起來找躲起來的貓咪！', '先從「顏色最小的格子」開始想想看喔～'],
+  good: ['喵！答對了～', '太厲害啦！✨', '就是這裡！你好會推理！', '好棒好棒，貓咪被你找到了！', '咕嚕咕嚕～我好開心！'],
+  streak: n => n + ' 連擊！🔥 你的腦袋正在發光！',
+  bad: ['哎呀，不是這裡～沒關係，再想想！', '喵嗚～差一點點，別灰心！', '錯誤也是推理的一部分喔，繼續加油！'],
+  last: ['🙀 只剩最後一次機會了，慢慢想，不急！'],
+  lose: ['😿 這次貓咪躲得太好了。沒關係，再來一局，你一定可以的！'],
+  win: ['🎉 全部找到啦！你是最棒的貓咪偵探！']
+};
+const pickSay = a => a[Math.floor(Math.random() * a.length)];
+
+/* 小小音效（預設關閉，教室安靜用） */
+let SND = (() => { try { return localStorage.getItem('hpn.sound') === '1'; } catch (e) { return false; } })(), AC = null;
+function tone(seq) {
+  if (!SND) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    let t = AC.currentTime;
+    seq.forEach(([f, d, type, vol, f2]) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+      g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02); t += d * .85;
+    });
+  } catch (e) {}
+}
+const SFX = {
+  mark: () => tone([[520, .05, 'triangle', .06]]),
+  good: () => tone([[660, .1, 'triangle'], [880, .14, 'triangle']]),
+  bad: () => tone([[300, .16, 'sawtooth', .07, 180]]),
+  meow: () => tone([[500, .22, 'sine', .12, 880], [800, .25, 'sine', .1, 420]]),
+  win: () => tone([[523, .12, 'triangle'], [659, .12, 'triangle'], [784, .12, 'triangle'], [1047, .3, 'triangle']]),
+  lose: () => tone([[392, .2, 'sine'], [330, .2, 'sine'], [262, .4, 'sine']])
+};
+function toggleSnd() { SND = !SND; try { localStorage.setItem('hpn.sound', SND ? '1' : '0'); } catch (e) {} if (SND) SFX.meow(); paintCats(); }
+
+/* 特效：飄出的小愛心／星星 */
+function fxAt(i, list) {
+  const box = document.querySelector('.catwrap'), cell = box && box.querySelectorAll('.catcell')[i]; if (!cell) return;
+  const b = box.getBoundingClientRect(), r = cell.getBoundingClientRect();
+  list.forEach((e, k) => {
+    const s = document.createElement('span'); s.className = 'fxp'; s.textContent = e;
+    s.style.left = (r.left - b.left + r.width / 2 + (k - list.length / 2) * 14) + 'px'; s.style.top = (r.top - b.top) + 'px';
+    s.style.animationDelay = (k * 70) + 'ms'; box.appendChild(s); setTimeout(() => s.remove(), 1400);
+  });
+}
+function confetti() {
+  const em = ['🎉', '✨', '🐱', '💖', '⭐', '🐾', '🎊', '💰'];
+  for (let k = 0; k < 46; k++) {
+    const s = document.createElement('span'); s.className = 'conf'; s.textContent = em[k % em.length];
+    s.style.left = Math.random() * 100 + 'vw'; s.style.fontSize = 18 + Math.random() * 22 + 'px';
+    s.style.animationDuration = 2 + Math.random() * 2 + 's'; s.style.animationDelay = Math.random() * .8 + 's';
+    document.body.appendChild(s); setTimeout(() => s.remove(), 5200);
+  }
+}
+
 function catTap(i) {
   if (!G || G.over || G.won) return;
-  const v = G.cell[i];
-  if (v === 0) G.cell[i] = 1;
+  const v = G.cell[i]; let fx = null; G.pop = -1;
+  if (v === 0) { G.cell[i] = 1; SFX.mark(); }
   else if (v === 1) {
     const r = Math.floor(i / G.n), c = i % G.n, why = catReasons(i);
     G.cell[i] = 2;
     if (G.sol[r] !== c) {
-      G.lives--; G.cell[i] = 1; G.flash = i;
-      G.msg = '❌ 這裡不是貓咪的位置！' + (why.length ? why.join('；') + '。' : '雖然沒有違反規則，但照著線索推下去，答案不在這裡。再想想！');
-      if (G.lives <= 0) { G.over = true; G.msg = '💔 找錯三次了，這一局結束。再挑戰一次吧！'; }
+      G.lives--; G.cell[i] = 1; G.flash = i; G.streak = 0;
+      G.msg = (why.length ? why.join('；') + '。' : '雖然沒有違反規則，但照著線索推下去，答案不在這裡。');
+      G.say = pickSay(SAY.bad); G.mood = G.lives === 1 ? 'worried' : 'sad';
+      if (G.lives === 1) G.say = SAY.last[0];
+      SFX.bad();
+      if (G.lives <= 0) { G.over = true; G.msg = ''; G.say = SAY.lose[0]; G.mood = 'sad'; setTimeout(SFX.lose, 350); }
     } else {
-      G.msg = '';
+      G.msg = ''; G.faces[i] = CAT_FACES[Math.floor(Math.random() * CAT_FACES.length)]; G.pop = i; G.streak++;
+      G.say = G.streak >= 2 && G.streak < G.n ? SAY.streak(G.streak) : pickSay(SAY.good); G.mood = G.streak >= 3 ? 'love' : 'happy';
+      fx = ['❤️', '✨']; SFX.good(); if (G.streak % 2 === 0) setTimeout(SFX.meow, 160);
       if (G.cell.filter(x => x === 2).length === G.n) catWin();
     }
   } else G.cell[i] = 0;
   paintCats();
+  if (fx) fxAt(i, G.won ? ['❤️', '✨', '💖'] : fx);
+  if (G.won) { confetti(); SFX.win(); }
 }
 function catWin() {
-  G.won = true; const ps = playState();
+  G.won = true; G.mood = 'win'; G.say = pickSay(SAY.win); const ps = playState();
   if (!ps.cats[G.n]) { ps.cats[G.n] = true; G.first = true; addGold(PLAY_GOLD); }
   save();
 }
 function paintCats() { const b = $('catbox'); if (b) b.innerHTML = catsHTML(); G.flash = -1; }
+const MOOD = { idle: '😺', happy: '😸', love: '😻', worried: '🙀', sad: '😿', win: '😽' };
 function catsHTML() {
   const n = G.n, g = G.reg;
   const cells = G.cell.map((v, i) => {
@@ -161,32 +271,38 @@ function catsHTML() {
     const b = (cond, side) => `border-${side}-width:${cond ? 3 : 1}px;`;
     const style = `background:${CAT_COLORS[rg % CAT_COLORS.length]};` +
       b(r > 0 && g[i - n] !== rg, 'top') + b(r < n - 1 && g[i + n] !== rg, 'bottom') + b(c > 0 && g[i - 1] !== rg, 'left') + b(c < n - 1 && g[i + 1] !== rg, 'right');
-    const show = G.over ? (G.sol[r] === c ? '🐱' : (v === 1 ? '<span class="mk">✕</span>' : '')) : v === 2 ? '🐱' : v === 1 ? '<span class="mk">✕</span>' : '';
+    const face = G.faces[i] || '🐱';
+    const show = G.over ? (G.sol[r] === c ? `<span class="cat peek">${face}</span>` : (v === 1 ? '<span class="mk">✕</span>' : '')) : v === 2 ? `<span class="cat ${G.pop === i ? 'pop' : (G.won ? 'dance' : '')}">${face}</span>` : v === 1 ? '<span class="mk">✕</span>' : '';
     return `<div class="catcell ${G.flash === i ? 'shake' : ''}" style="${style}border-color:#3b335855" onclick="catTap(${i})" role="button" aria-label="第${r + 1}列第${c + 1}欄">${show}</div>`;
   }).join('');
   const placed = G.cell.filter(x => x === 2).length;
-  const hearts = '❤️'.repeat(G.lives) + '🖤'.repeat(3 - G.lives);
+  const hearts = [0, 1, 2].map(k => `<span class="${k < G.lives ? 'hon' : 'hoff'}">${k < G.lives ? '❤️' : '🤍'}</span>`).join('');
+  const paws = Array.from({ length: n }, (_, k) => `<span class="${k < placed ? 'pw on' : 'pw'}">🐾</span>`).join('');
   const ps = playState();
-  return `<div class="row" style="justify-content:center;gap:18px"><span class="hearts" title="剩餘機會">${hearts}</span><span class="chip">🐱 ${placed}/${n}</span></div>
-  ${G.msg ? `<div class="card" style="background:#fff1f1;text-align:center;margin:8px 0;padding:10px">${esc(G.msg)}</div>` : ''}
-  <div class="catgrid" style="grid-template-columns:repeat(${n},1fr)">${cells}</div>
-  ${G.won ? `<div class="card" style="background:#e9f9ee;text-align:center"><div style="font-size:44px">🎉🐱🎉</div><h3>全部找到了！</h3>
-    ${G.first ? `<div class="chip gold" style="font-size:18px">💰 +${PLAY_GOLD} 金幣（共 ${me().gold}）</div>` : `<div class="muted">這個大小的金幣已經領過囉，練習也很棒！</div>`}</div>` : ''}
-  <div class="row" style="justify-content:center;margin-top:10px">
-    <button class="btn ghost" onclick="openCats(${n})">🔄 換一題（${n}×${n}）</button>
+  return `<div class="mascotbar"><div class="mface ${G.mood}">${MOOD[G.mood]}</div><div class="msay">${esc(G.say)}</div>
+    <div class="side"><span class="hearts" title="剩餘機會">${hearts}</span><button class="snd" onclick="toggleSnd()" title="音效開關">${SND ? '🔊' : '🔇'}</button></div></div>
+  <div class="pawbar">${paws}<span class="muted" style="margin-left:6px">${placed}/${n}</span></div>
+  ${G.msg ? `<div class="oops">💭 ${esc(G.msg)}</div>` : ''}
+  <div class="catwrap"><div class="catgrid ${G.won ? 'won' : ''} ${G.over ? 'lost' : ''}" style="grid-template-columns:repeat(${n},1fr)">${cells}</div></div>
+  ${G.won ? `<div class="winbox"><div class="bigemoji">🎉😻🎉</div><h3>全部找到了！你是貓咪偵探！</h3>
+    ${G.first ? `<div class="chip gold coinpop">🪙 +${PLAY_GOLD} 金幣（共 ${me().gold}）</div>` : `<div class="muted">這個大小的金幣已經領過囉，練習也很棒！🐾</div>`}</div>` : ''}
+  ${G.over ? `<div class="losebox">🌈 沒關係！每一次嘗試都讓你更會推理。貓咪的位置已經顯示出來了，看看你有沒有猜對呢？</div>` : ''}
+  <div class="row" style="justify-content:center;margin-top:12px">
+    <button class="btn ghost" onclick="openCats(${n})">🔄 ${G.over ? '再挑戰一次' : '換一題'}（${n}×${n}）</button>
     ${n < 9 && (G.won || ps.cats[n]) ? `<button class="btn orange" onclick="openCats(${n + 1})">挑戰 ${n + 1}×${n + 1} →</button>` : ''}
   </div>`;
 }
 function viewCats() {
-  if (!G) G = genCats(ui.n || 5);
+  if (!G) openCatsSilent(ui.n || 5);
   const ps = playState();
   const tabs = CAT_SIZES.map(s => `<button class="opt ${G.n === s ? 'on' : ''}" onclick="openCats(${s})">${s}×${s}${ps.cats[s] ? ' ✅' : ''}</button>`).join('');
-  return `<div class="card"><h2>🐱 找貓咪</h2>
+  return `<div class="card catcard"><h2 class="cattitle">🐱 找貓咪 <span class="wig">🐾</span></h2>
   <div class="row" style="margin:8px 0">${tabs}</div>
+  <details class="rules" ${G.cell.every(x => x === 0) ? 'open' : ''}><summary>📖 遊戲規則（點我展開／收合）</summary>
   <div class="bubble" style="font-size:15px;min-height:0;line-height:1.8">
   <b>規則：</b>每一<b>列</b>、每一<b>欄</b>、每一種<b>顏色</b>，都剛好要有一隻貓咪；而且貓咪的<b>四周一圈（含斜角）</b>不能有別隻貓咪。<br>
   <b>玩法：</b>點一下格子標記 ✕（表示這裡沒有貓），再點一下放貓咪 🐱，再點一下清除。放錯貓咪的位置 <b>三次</b>就輸了！<br>
-  <b>獎勵：</b>每個大小第一次成功，可得 <b>${PLAY_GOLD} 金幣</b>。</div>
+  <b>獎勵：</b>每個大小第一次成功，可得 <b>${PLAY_GOLD} 金幣</b>。</div></details>
   <div id="catbox">${catsHTML()}</div></div>`;
 }
 
