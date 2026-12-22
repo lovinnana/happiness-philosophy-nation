@@ -187,7 +187,7 @@ function checkHTML(c, s) {
   const chk = [['看完議題由來', s.storyDone], [`小隊到齊（${d ? d.members.length : 0}/${TEAM_MIN} 人以上）`, !!d && d.members.length >= TEAM_MIN], [`留下至少 ${MIN_MSGS} 則想法 (${Math.min(mine, MIN_MSGS)}/${MIN_MSGS})`, mine >= MIN_MSGS]];
   const ready = chk.every(x => x[1]);
   return `<div class="check">${chk.map(([t, ok]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✅' : '⬜'} ${t}</span>`).join('')}</div>
-  ${s.done ? `<span class="badge done">✅ 這個會所已完成（金幣已領取）</span> <button class="btn orange" onclick="goPresent('${c.id}')">🎤 前往發表會所，製作簡報</button>` : `<button class="btn orange" ${ready ? '' : 'disabled'} onclick="finishClub()">🏆 完成會所任務，領取 ${GOLD_PER_CLUB} 金幣</button>`}`;
+  ${s.done ? `<span class="badge done">✅ 這個會所已完成（金幣已領取）</span> <button class="btn orange" onclick="goPresent('${c.id}')">🎤 前往發表會所，製作簡報</button>` : `<button class="btn orange" ${ready ? '' : 'disabled'} onclick="finishClub()">🏆 完成會所任務，領取 ${GOLD_PER_CLUB} 金幣</button> <button class="btn ghost" onclick="goPresent('${c.id}')">🎤 直接前往發表會所</button>`}`;
 }
 function drawChatArea(newMsgs) {
   if (ui.step !== 3 || !$('chat')) return;

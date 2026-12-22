@@ -235,7 +235,7 @@ function stage3Local(c, s) {
   <textarea id="inp" rows="3" maxlength="500" placeholder="在這裡寫下你的想法…（Ctrl+Enter 送出）" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))sendMsg()"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn" onclick="sendMsg()">送出給所長</button><button class="btn ghost" onclick="exportNotes()">⬇️ 匯出我的紀錄</button></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div class="check">${chk.map(([t, ok]) => `<span class="${ok ? 'ok' : ''}">${ok ? '✅' : '⬜'} ${t}</span>`).join('')}</div>
-  ${s.done ? `<span class="badge done">✅ 這個會所已完成（金幣已領取）</span> <button class="btn orange" onclick="goPresent('${c.id}')">🎤 前往發表會所，製作簡報</button>` : `<button class="btn orange" ${ready ? '' : 'disabled'} onclick="finishClub()">🏆 完成會所任務，領取 ${GOLD_PER_CLUB} 金幣</button>`}`;
+  ${s.done ? `<span class="badge done">✅ 這個會所已完成（金幣已領取）</span> <button class="btn orange" onclick="goPresent('${c.id}')">🎤 前往發表會所，製作簡報</button>` : `<button class="btn orange" ${ready ? '' : 'disabled'} onclick="finishClub()">🏆 完成會所任務，領取 ${GOLD_PER_CLUB} 金幣</button> <button class="btn ghost" onclick="goPresent('${c.id}')">🎤 直接前往發表會所</button>`}`;
 }
 function msgHTML(m, c) {
   if (m.who === 'me') return `<div class="msg me"><small>${m.type ? { confuse: '💭 困惑', opinion: '💡 意見', consensus: '🤝 小組共識' }[m.type] : ''}${m.lens && m.lens !== 'self' ? '・' + (ROLES.find(r => r.id === m.lens) || {}).name + '視角' : ''}</small>${esc(m.text)}</div>`;
