@@ -7,7 +7,7 @@ const CAT_COLORS = ['#ff9eb5', '#ffc98a', '#ffe66d', '#8ee6a6', '#7cc8ff', '#c9a
   const st = document.createElement('style');
   st.textContent = `
 .catgrid{display:grid;gap:0;width:min(92vw,520px);margin:12px auto;border:3px solid #3b3358;border-radius:12px;overflow:hidden;background:#fff;touch-action:manipulation}
-.catcell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5.4vw,34px);cursor:pointer;user-select:none;border:0 solid #3b3358;transition:filter .1s}
+.catcell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:inherit;overflow:hidden;min-width:0;line-height:1;cursor:pointer;user-select:none;border:0 solid #3b3358;transition:filter .1s}
 .catcell:hover{filter:brightness(.93)}
 .catcell.shake{animation:shk .45s;background-image:linear-gradient(#ff3b3b88,#ff3b3b88)}
 @keyframes shk{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
@@ -283,7 +283,7 @@ function catsHTML() {
     <div class="side"><span class="hearts" title="剩餘機會">${hearts}</span><button class="snd" onclick="toggleSnd()" title="音效開關">${SND ? '🔊' : '🔇'}</button></div></div>
   <div class="pawbar">${paws}<span class="muted" style="margin-left:6px">${placed}/${n}</span></div>
   ${G.msg ? `<div class="oops">💭 ${esc(G.msg)}</div>` : ''}
-  <div class="catwrap"><div class="catgrid ${G.won ? 'won' : ''} ${G.over ? 'lost' : ''}" style="grid-template-columns:repeat(${n},1fr)">${cells}</div></div>
+  <div class="catwrap"><div class="catgrid ${G.won ? 'won' : ''} ${G.over ? 'lost' : ''}" style="grid-template-columns:repeat(${n},minmax(0,1fr));font-size:calc(min(92vw,520px) / ${n} * .6)">${cells}</div></div>
   ${G.won ? `<div class="winbox"><div class="bigemoji">🎉😻🎉</div><h3>全部找到了！你是貓咪偵探！</h3>
     ${G.first ? `<div class="chip gold coinpop">🪙 +${PLAY_GOLD} 金幣（共 ${me().gold}）</div>` : `<div class="muted">這個大小的金幣已經領過囉，練習也很棒！🐾</div>`}</div>` : ''}
   ${G.over ? `<div class="losebox">🌈 沒關係！每一次嘗試都讓你更會推理。貓咪的位置已經顯示出來了，看看你有沒有猜對呢？</div>` : ''}
