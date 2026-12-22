@@ -184,13 +184,57 @@ function sparkle(x, y, s = 1, delay = 0, c = '#fff6b0') {
   return `<g transform="translate(${x},${y}) scale(${s})"><path class="tw" style="animation-delay:${delay}s" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10Z" fill="${c}"/></g>`;
 }
 function heroSVG() {
-  return `<svg viewBox="0 0 640 330" class="hero-art" role="img" aria-label="幸福哲學國城堡">
-  <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bb8ff"/><stop offset="1" stop-color="#e6d6ff"/></linearGradient></defs>
-  <rect width="640" height="330" rx="30" fill="url(#hs)"/>
-  <g fill="none" stroke-width="14" opacity=".85"><path d="M90 300 A230 230 0 0 1 550 300" stroke="#ff8fa3"/><path d="M110 300 A210 210 0 0 1 530 300" stroke="#ffd35a"/><path d="M130 300 A190 190 0 0 1 510 300" stroke="#8be0b0"/><path d="M150 300 A170 170 0 0 1 490 300" stroke="#7cc4ff"/></g>
-  <g class="cloud c1"><ellipse cx="110" cy="70" rx="50" ry="17" fill="#fff"/><ellipse cx="140" cy="58" rx="30" ry="16" fill="#fff"/></g><g class="cloud c2"><ellipse cx="520" cy="96" rx="46" ry="15" fill="#fff"/><ellipse cx="548" cy="85" rx="28" ry="14" fill="#fff"/></g>
-  <path d="M-10 300 Q160 262 320 290 Q480 262 650 300 V340 H-10Z" fill="#7fd68a"/><path d="M-10 318 Q200 290 320 312 Q460 290 650 318 V340 H-10Z" fill="#5cc377"/>
-  ${castle(320, 292, 1.35)}
-  ${sparkle(150, 120, 1.6, 0)}${sparkle(500, 150, 1.3, 1)}${sparkle(240, 50, 1.1, .5)}${sparkle(420, 60, 1.5, 1.6)}${sparkle(80, 200, 1, 2.2)}${sparkle(570, 240, 1.2, .9)}
-  </svg>`;
+  const R = rng(7), flowers = [];
+  const fc = ['#ff8fb1', '#ffd35a', '#c9a6ff', '#ffffff', '#ff9a6b', '#8fd0ff'];
+  for (let i = 0; i < 70; i++) {
+    const side = i % 2 ? 1 : -1, x = 330 + side * (70 + R() * 270), y = 272 + R() * 62 + Math.abs(x - 330) * -.05;
+    if (x < 8 || x > 652 || y > 338) continue;
+    flowers.push(`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1.6 + R() * 2.2).toFixed(1)}" fill="${fc[i % fc.length]}"/>`);
+  }
+  const bows = ['#f28b8b', '#f6b27a', '#f7e37c', '#9bd88e', '#7cc5ee', '#8f9bea', '#c39be0'];
+  const rainbow = bows.map((c, i) => `<path d="M${330 - (258 - i * 11)} 300 A${258 - i * 11} ${258 - i * 11} 0 0 1 ${330 + (258 - i * 11)} 300" fill="none" stroke="${c}" stroke-width="12" opacity=".72"/>`).join('');
+  const stone = '#f1eaf6', line = '#b7a5c8';
+  const cone = (cx, top, w, h, c) => `<path d="M${cx - w} ${top + h} L${cx} ${top} L${cx + w} ${top + h}Z" fill="${c}" stroke="#5e467f" stroke-width="1.6" stroke-linejoin="round"/><path d="M${cx - w * .35} ${top + h} L${cx} ${top + 3} L${cx + w * .3} ${top + h}Z" fill="#fff" opacity=".18"/>`;
+  const flag = (x, y, c = '#ffd35a') => `<path d="M${x} ${y} v-24" stroke="#7a5a2a" stroke-width="1.6"/><path d="M${x} ${y - 24} q10 -3 18 2 q-8 4 -18 4Z" fill="${c}" stroke="#d09a1c" stroke-width="1"/>`;
+  const tower = (cx, top, w, h, roof, rh) => `<rect x="${cx - w}" y="${top}" width="${w * 2}" height="${h}" fill="${stone}" stroke="${line}" stroke-width="1.6"/>
+    <path d="M${cx - w - 3} ${top} h${w * 2 + 6} v5 h-${w * 2 + 6}Z" fill="#e2d5ee" stroke="${line}" stroke-width="1.2"/>
+    ${cone(cx, top - rh, w + 7, rh, roof)}${flag(cx, top - rh + 2)}
+    <ellipse cx="${cx}" cy="${top + h * .35}" rx="${w * .22}" ry="${w * .4}" fill="#ffd978" stroke="#c9922e" stroke-width="1.2"/>`;
+  const vines = [[250, 262], [256, 250], [262, 240], [398, 258], [404, 246], [392, 236], [300, 270], [362, 272], [330, 214]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${5 + i % 3 * 1.5}" fill="${i % 2 ? '#7fc06f' : '#5fae60'}" opacity=".95"/><circle cx="${x + 3}" cy="${y - 2}" r="1.8" fill="#ff8fb1"/>`).join('');
+  return `<svg viewBox="0 0 660 342" class="hero-art" role="img" aria-label="幸福哲學國城堡與彩虹">
+  <defs>
+    <linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c3ee"/><stop offset=".7" stop-color="#cfe9fa"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient>
+    <linearGradient id="hg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ad37a"/><stop offset="1" stop-color="#5fae5a"/></linearGradient>
+    <linearGradient id="hg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc46c"/><stop offset="1" stop-color="#4f9e52"/></linearGradient>
+    <filter id="wc" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4"/><feGaussianBlur stdDeviation=".35"/></filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <clipPath id="hc"><rect width="660" height="342" rx="26"/></clipPath>
+  </defs>
+  <g clip-path="url(#hc)">
+  <rect width="660" height="342" fill="url(#hs)"/>
+  <g fill="#fff" opacity=".28"><path d="M60 0 L150 0 L330 330 L230 330Z"/><path d="M190 0 L240 0 L400 330 L350 330Z" opacity=".7"/><path d="M0 40 L40 0 L190 300 L110 300Z" opacity=".5"/></g>
+  <g filter="url(#soft)" fill="#fff" opacity=".95"><ellipse cx="108" cy="78" rx="52" ry="17"/><ellipse cx="136" cy="62" rx="32" ry="17"/><ellipse cx="82" cy="70" rx="28" ry="14"/><ellipse cx="545" cy="92" rx="56" ry="17"/><ellipse cx="575" cy="76" rx="32" ry="16"/><ellipse cx="38" cy="190" rx="40" ry="26"/><ellipse cx="624" cy="196" rx="36" ry="30"/></g>
+  <g filter="url(#wc)">${rainbow}</g>
+  <g filter="url(#wc)">
+    <path d="M-20 300 Q90 244 230 286 L230 345 L-20 345Z" fill="url(#hg1)"/>
+    <path d="M680 296 Q570 246 430 284 L430 345 L680 345Z" fill="url(#hg1)"/>
+    <path d="M-20 320 Q160 276 330 308 Q500 276 680 320 V345 H-20Z" fill="url(#hg2)"/>
+  </g>
+  <g filter="url(#wc)">
+    <ellipse cx="300" cy="276" rx="150" ry="8" fill="#000" opacity=".1"/>
+    ${tower(248, 200, 16, 82, '#8a63d2', 42)}${tower(412, 198, 16, 84, '#8a63d2', 42)}
+    ${tower(288, 166, 13, 116, '#7a55c4', 40)}${tower(372, 170, 13, 112, '#7a55c4', 40)}
+    <rect x="296" y="130" width="68" height="150" fill="${stone}" stroke="${line}" stroke-width="1.6"/>
+    ${tower(330, 108, 22, 38, '#8a63d2', 62)}
+    <rect x="268" y="236" width="124" height="46" fill="#f7f0fa" stroke="${line}" stroke-width="1.6"/>
+    <path d="M268 236 h10 v-7 h10 v7 h10 v-7 h10 v7 h10 v-7 h10 v7 h10 v-7 h10 v7 h10 v-7 h10 v7 h10 v-7 h4" fill="#f7f0fa" stroke="${line}" stroke-width="1.4"/>
+    ${[290, 370].map(x => `<ellipse cx="${x}" cy="256" rx="5" ry="9" fill="#ffd978" stroke="#c9922e" stroke-width="1.2"/>`).join('')}
+    <ellipse cx="330" cy="168" rx="6" ry="11" fill="#ffd978" stroke="#c9922e" stroke-width="1.2"/><ellipse cx="330" cy="212" rx="6" ry="11" fill="#ffd978" stroke="#c9922e" stroke-width="1.2"/>
+    <path d="M314 282 V260 Q330 236 346 260 V282Z" fill="#9a6a3c" stroke="#5e3f1f" stroke-width="1.8"/><path d="M330 242 V282 M318 262 h24" stroke="#5e3f1f" stroke-width="1.2"/>
+    ${vines}
+    <path d="M318 284 Q326 300 290 345 L370 345 Q334 300 342 284Z" fill="#efe0b8" stroke="#d9c58f" stroke-width="1.2"/>
+  </g>
+  <g filter="url(#wc)">${flowers.join('')}</g>
+  <g>${sparkle(120, 118, 1.5, 0, '#ffe58a')}${sparkle(520, 140, 1.3, 1, '#ffe58a')}${sparkle(215, 52, 1, .6, '#ffe58a')}${sparkle(470, 64, 1.5, 1.6, '#ffe58a')}${sparkle(570, 230, 1, 2.2, '#ffe58a')}${sparkle(95, 236, 1.1, .9, '#ffe58a')}</g>
+  </g></svg>`;
 }

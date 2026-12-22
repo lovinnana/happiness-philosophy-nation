@@ -57,7 +57,7 @@ function stopTyper() { if (typer) { clearInterval(typer); typer = null; } }
 function renderTop() {
   const p = DB.current && me();
   if (!p || ui.view === 'start' || ui.view === 'create' || ui.view === 'teacher') {
-    $('topbar').innerHTML = `<button class="logo" onclick="go('${p ? 'map' : 'start'}')">🏰 幸福哲學國</button>`; return;
+    $('topbar').innerHTML = `<button class="logo" onclick="go('${p ? 'map' : 'start'}')">🌸 幸福哲學國</button>`; return;
   }
   const c = ui.clubId ? clubById(ui.clubId) : null;
   let crumbs = `<button onclick="go('map')">國度地圖</button>`;
@@ -84,12 +84,12 @@ function render() {
 /* ---------- 開始畫面 ---------- */
 function viewStart() {
   const ps = Object.values(DB.profiles);
-  return `<div class="hero">${heroSVG()}<h1>幸福哲學國</h1><div class="sub">✨ 很久很久以前，有一個國度，每座島都藏著一門幸福的功課…… ✨</div></div>
-  <div class="card" style="max-width:640px;margin:14px auto;text-align:center">
+  return `<div class="rays"></div><div class="hero">${heroSVG()}<div class="ttlrow"><span class="spk">✨</span><h1>幸福哲學國</h1><span class="spk">🌸</span></div><div class="sub">✨ 很久很久以前，有一個國度，每座島都藏著一門幸福的功課…… ✨</div></div>
+  <div class="card parch">
     ${ps.length ? `<h3>回到國度</h3><div class="profiles">${ps.map(p => `<div class="pcard" onclick="login('${p.id}')">${avatar(p, p.role, 80)}<b>${esc(p.name)}</b><div class="muted">💰 ${p.gold || 0}</div></div>`).join('')}</div><hr style="border:0;border-top:1px solid var(--line)">` : ''}
     <p>${ps.length ? '或是' : ''}成為新國民：</p>
-    <button class="btn orange" onclick="newCitizen()">✨ 建立我的國民身分</button>
-    ${online() ? `<div style="margin-top:14px"><button class="opt" onclick="go('teacher')">👩‍🏫 老師後台</button></div>` : ''}
+    <button class="btn orange" onclick="newCitizen()">🗝️ 建立我的國民身分</button>
+    ${online() ? `<div style="margin-top:14px"><button class="opt teacherbtn" onclick="go('teacher')">🏫 老師後台</button></div>` : ''}
   </div>`;
 }
 function login(id) { DB.current = id; save(); go('map'); }
