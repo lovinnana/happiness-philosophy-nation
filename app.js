@@ -100,7 +100,7 @@ function viewCreate() {
   const sw = (arr, k) => arr.map((c, i) => `<button class="sw ${draft[k] === i ? 'on' : ''}" style="background:${c}" onclick="setD('${k}',${i})" aria-label="${k}${i + 1}"></button>`).join('');
   const op = (arr, k) => arr.map((t, i) => `<button class="opt ${draft[k] === i ? 'on' : ''}" onclick="setD('${k}',${i})">${t}</button>`).join('');
   return `<div class="card parch createcard"><h2>📄 建立你的國民身分</h2><p class="muted">外貌是你自己決定的，沒有標準答案。之後完成任務還能獲得角色裝備！</p>
-  <div class="creator"><div class="preview"><div class="scene">${avatar(draft, null, 230)}</div></div>
+  <div class="creator"><div class="preview"><div class="cscene">${avatar(draft, null, 230)}</div></div>
   <div>
     <div class="field"><label>姓名（暱稱也可以）</label><input type="text" id="nm" maxlength="10" value="${esc(draft.name)}" oninput="draft.name=this.value" placeholder="例如：小幸福"></div>
     ${online() ? `<div class="field"><label>班級代碼（老師會告訴你，也可以之後再填）</label><input type="text" maxlength="20" value="${esc(draft.classCode || '')}" oninput="draft.classCode=this.value" placeholder="例如：高一3班"></div>` : ''}
@@ -180,7 +180,7 @@ function stage1(c, s) {
   const sc = c.scenes[scene], last = scene === c.scenes.length - 1;
   if (last && !s.storyDone) { s.storyDone = true; save(); }
   return `<h2>🎬 議題由來：${esc(c.topic)}</h2>
-  <div class="scene"><div class="big">${sc.icon}</div><div><span class="yr">${esc(sc.year)}</span><h3>${esc(sc.title)}</h3><div style="font-size:17px">${esc(sc.text)}</div></div></div>
+  ${sceneArt(c, sc, scene)}<div class="stext"><span class="yr">${esc(sc.icon)} ${esc(sc.year)}</span><h3>${esc(sc.title)}</h3><div class="body">${esc(sc.text)}</div></div>
   <div class="dots">${c.scenes.map((_, i) => `<button class="dot ${i === scene ? 'on' : i < scene || s.storyDone ? 'seen' : ''}" onclick="setScene(${i})" aria-label="第${i + 1}幕"></button>`).join('')}</div>
   <div class="row" style="justify-content:center"><button class="btn ghost" onclick="setScene(scene-1)" ${scene === 0 ? 'disabled' : ''}>◀ 上一幕</button>
   <button class="btn ghost" onclick="toggleAuto()">${autoTimer ? '⏸ 暫停' : '▶ 自動播放'}</button>

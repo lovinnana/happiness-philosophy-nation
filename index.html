@@ -207,17 +207,17 @@ svg.world{display:block;width:100%;height:auto}
 .createcard .muted{color:#4d4a63;font-size:14px;margin:6px 0 12px}
 .createcard .creator{grid-template-columns:300px 1fr;gap:22px}
 .createcard .preview{background:none;padding:0;align-items:flex-start;top:80px}
-.scene{width:100%;aspect-ratio:300/330;border-radius:18px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;position:relative;
+.cscene{width:100%;aspect-ratio:300/330;border-radius:18px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;position:relative;
  background:radial-gradient(ellipse 60px 22px at 22% 18%,#fff 0,#ffffffcc 60%,transparent 100%),radial-gradient(ellipse 70px 24px at 82% 28%,#fff 0,#ffffffcc 60%,transparent 100%),radial-gradient(ellipse 140px 60px at 10% 78%,#6a97b8 0,#8ab0c8 60%,transparent 100%),radial-gradient(ellipse 150px 55px at 95% 72%,#7ba3bf 0,#98bdd0 60%,transparent 100%),radial-gradient(ellipse 260px 70px at 50% 108%,#8cc271 0,#a6d27d 60%,transparent 100%),linear-gradient(180deg,#8cc6ee 0%,#cfe8f6 55%,#dcebd0 100%);
  box-shadow:inset 0 0 18px rgba(255,255,255,.7)}
-.scene svg{margin-bottom:6px;filter:drop-shadow(0 6px 6px rgba(60,80,40,.25))}
+.cscene svg{margin-bottom:6px;filter:drop-shadow(0 6px 6px rgba(60,80,40,.25))}
 .createcard .field label{color:#3b2f66;font-size:15px}
 .createcard input[type=text]{width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid #eadfc4;border-radius:12px;background:#fffdf8;font-size:16px;box-shadow:inset 0 2px 4px rgba(150,120,60,.08)}
 .createcard input[type=text]:focus{outline:none;border-color:#8f80ff;box-shadow:0 0 0 3px #8f80ff33}
 .createcard .opt{background:#fffaf0;border:1.5px solid #ead9b2;color:#3b2f66;padding:6px 16px;box-shadow:0 2px 0 #f0e2c0}
 .createcard .opt.on{background:#e9e2ff;border:2px solid #7a68e0;font-weight:800;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(110,90,220,.3)}
 .createcard .sw{width:36px;height:36px;border:3px solid #fff;box-shadow:0 0 0 1.5px #e3d3ab,0 2px 4px rgba(0,0,0,.12)}
-@media(max-width:760px){.createcard .creator{grid-template-columns:1fr}.createcard .preview{position:static}.scene{max-width:300px;margin:0 auto}}
+@media(max-width:760px){.createcard .creator{grid-template-columns:1fr}.createcard .preview{position:static}.cscene{max-width:300px;margin:0 auto}}
 .createcard .sw.on{box-shadow:0 0 0 3px #7a68e0,0 2px 6px rgba(110,90,220,.35);transform:scale(1.08)}
 </style>
 </head>
@@ -230,6 +230,7 @@ svg.world{display:block;width:100%;height:auto}
 <script src="chief.js"></script>
 <script src="team.js"></script>
 <script src="teacher.js"></script>
+<script src="scenes.js"></script>
 <script src="games.js"></script>
 <script src="maps.js"></script>
 <script src="app.js"></script>
