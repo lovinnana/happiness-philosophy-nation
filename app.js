@@ -65,6 +65,7 @@ function renderTop() {
   if (c) crumbs += ` › <span>${esc(c.name)}</span>`;
   if (ui.view === 'teacher') crumbs += ` › <span>老師後台</span>`;
   if (ui.view === 'board') crumbs += ` › <span>全島發表牆</span>`;
+  if (['play', 'cats', 'riddle'].includes(ui.view)) crumbs += ' › ' + (ui.view === 'play' ? '<span>娛樂休閒島</span>' : '<button onclick="go(\'play\')">娛樂休閒島</button> › <span>' + (ui.view === 'cats' ? '找貓咪' : '哲學小猜謎') + '</span>');
   if (ui.view === 'shop') crumbs += ` › <span>幸福交易所</span>`;
   const r = roleOf(p);
   $('topbar').innerHTML = `<button class="logo" onclick="go('map')">🏰 幸福哲學國</button><div class="crumbs">${crumbs}</div><div class="spacer"></div>
@@ -73,7 +74,7 @@ function renderTop() {
 }
 function render() {
   renderTop(); $('overlay').innerHTML = '';
-  const v = { start: viewStart, create: viewCreate, map: viewMap, island: viewIsland, club: viewClub, shop: viewShop, board: viewBoard, teacher: viewTeacher }[ui.view];
+  const v = { start: viewStart, create: viewCreate, map: viewMap, island: viewIsland, club: viewClub, shop: viewShop, board: viewBoard, teacher: viewTeacher, play: viewPlay, cats: viewCats, riddle: viewRiddle }[ui.view];
   $('app').innerHTML = v();
   if (ui.view === 'club') afterClub();
   if (ui.view === 'board') startBoardPoll();

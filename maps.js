@@ -44,6 +44,7 @@ const THEMES = {
   create: { sand: '#fbe3c8', grass: '#c9e56d', cliff: '#9a6f5b', cliff2: '#b78a73' },
   think:  { sand: '#e8e3c6', grass: '#7fd0b0', cliff: '#6f7f78', cliff2: '#8d9d96' },
   shop:   { sand: '#f8e5bb', grass: '#f2c775', cliff: '#9a7442', cliff2: '#b8915a' },
+  play:   { sand: '#fde7c4', grass: '#ffb7c8', cliff: '#a46a78', cliff2: '#c48796' },
   main:   { sand: '#f6e6b4', grass: '#69cc6c', cliff: '#7a5c3e', cliff2: '#9a7a56' }
 };
 const ISLANDS = [
@@ -55,10 +56,12 @@ const ISLANDS = [
     deco: em('🏛️', -12, -26, 58) + em('📚', 50, 6, 34) + em('🌳', -72, 14, 38) + em('💡', 36, -52, 30) + em('🧠', 0, 32, 28) },
   { id: 'shop', name: '幸福交易所', sub: '金幣換裝備', x: 835, y: 468, rx: 118, ry: 72, seed: 51, th: 'shop', locked: false, go: 'shop',
     deco: em('🏪', -22, -24, 58) + em('🛍️', 44, 2, 34) + em('🪙', -68, 16, 30) + em('🌴', 78, 20, 38) + em('🦊', 0, 32, 28) },
+  { id: 'play', name: '娛樂休閒島', sub: '腦力激盪小遊戲', x: 500, y: 88, rx: 108, ry: 48, seed: 61, th: 'play', locked: false, go: 'play',
+    deco: em('🎡', -30, -26, 56) + em('🐱', 40, -4, 36) + em('🧩', -76, 10, 28) + em('🎈', 70, -34, 30) + em('🌴', 84, 14, 30) + em('🎲', 0, 22, 24) },
   { id: 'main', name: '幸福議題島', sub: '七個會所・點我登島', x: 500, y: 340, rx: 225, ry: 118, seed: 5, th: 'main', locked: false, go: 'island', big: true,
     get deco() { return castle(0, -34, .62) + [[-150, -30, '#f4a259'], [150, -30, '#6a8fd8'], [-98, 28, '#4cb5ae'], [98, 28, '#f2c14e'], [-38, 54, '#e78fb3'], [38, 54, '#8cc084']].map(([x, y, c]) => house(x, y, c, 44)).join('') + em('🌴', -208, 14, 38) + em('🌴', 208, 14, 38) + sparkle(-60, -120, 1.2, 0) + sparkle(70, -150, 1.4, 1) + sparkle(130, -90, 1, 2); } }
 ];
-const ROUTES = [['phil', 'main', -40], ['create', 'main', 40], ['think', 'main', 40], ['shop', 'main', -40]];
+const ROUTES = [['phil', 'main', -40], ['create', 'main', 40], ['think', 'main', 40], ['shop', 'main', -40], ['play', 'main', 0]];
 
 function routePath(a, b, bend) {
   const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy);
