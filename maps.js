@@ -54,7 +54,7 @@ const ISLANDS = [
     deco: em('🎪', -22, -22, 58) + em('🌈', 36, -50, 44) + em('🎨', 52, 6, 34) + em('🌸', -72, 16, 32) + em('🎭', 0, 32, 28) },
   { id: 'think', name: '思考幸福島', sub: '施工中', x: 165, y: 468, rx: 118, ry: 72, seed: 37, th: 'think', locked: true,
     deco: em('🏛️', -12, -26, 58) + em('📚', 50, 6, 34) + em('🌳', -72, 14, 38) + em('💡', 36, -52, 30) + em('🧠', 0, 32, 28) },
-  { id: 'shop', name: '幸福交易所', sub: '金幣換裝備', x: 835, y: 468, rx: 118, ry: 72, seed: 51, th: 'shop', locked: false, go: 'shop',
+  { id: 'shop', name: '幸福交易所', sub: '金幣換美食', x: 835, y: 468, rx: 118, ry: 72, seed: 51, th: 'shop', locked: false, go: 'shop',
     deco: em('🏪', -22, -24, 58) + em('🛍️', 44, 2, 34) + em('🪙', -68, 16, 30) + em('🌴', 78, 20, 38) + em('🦊', 0, 32, 28) },
   { id: 'play', name: '娛樂休閒島', sub: '腦力激盪小遊戲', x: 500, y: 88, rx: 108, ry: 48, seed: 61, th: 'play', locked: false, go: 'play',
     deco: em('🎡', -30, -26, 56) + em('🐱', 40, -4, 36) + em('🧩', -76, 10, 28) + em('🎈', 70, -34, 30) + em('🌴', 84, 14, 30) + em('🎲', 0, 22, 24) },

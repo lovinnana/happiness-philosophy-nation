@@ -131,7 +131,7 @@ function viewMap() {
   const p = me(), n = doneCount();
   return `<div class="status">
     <div class="card" style="display:flex;gap:12px;align-items:center"><div style="width:70px;height:84px;overflow:hidden;border-radius:14px;background:#dff3fb">${avatar(p, p.role, 70)}</div><div><b>${esc(p.name)}</b><div class="muted">${GENDERS[p.gender]}・${AGES[p.age]}</div><div class="muted">${roleOf(p) ? roleOf(p).icon + roleOf(p).name : '尚未獲得職業裝備'}</div></div></div>
-    <div class="card"><b>💰 金幣 ${p.gold || 0}</b><div class="muted">每完成一個會所 +${GOLD_PER_CLUB}，可到「幸福交易所」換裝備</div></div>
+    <div class="card"><b>💰 金幣 ${p.gold || 0}</b><div class="muted">每完成一個會所 +${GOLD_PER_CLUB}，可到「幸福交易所」換美食</div></div>
     <div class="card"><b>議題島進度 ${n}/${allClubs().length}</b><div class="muted">下一個裝備：${nextRole(n)}</div></div></div>
   <div class="mapwrap">${worldSVG(p)}</div>
   <div class="row" style="justify-content:center;margin-top:12px">${ISLANDS.map(i => `<button class="opt" onclick="travel('${i.id}')">${i.locked ? '🚧' : '📍'} ${i.name}</button>`).join('')}</div>`;

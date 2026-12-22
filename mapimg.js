@@ -7,6 +7,8 @@ body.mapview{background-image:url(side-l.jpg),url(side-r.jpg),linear-gradient(18
 .status .card.parch{max-width:none;margin:0;text-align:left;padding:14px 18px;border-radius:22px;border-width:2px}
 .status .card.parch .muted{color:#6b5b3a}
 .mapimg{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 10px 26px rgba(60,80,120,.3),0 0 0 4px rgba(255,255,255,.55);line-height:0;background:#4fb0c8}
+.mapimg{container-type:inline-size}
+.shoppatch{position:absolute;left:77.3%;top:92.9%;width:12.6%;height:3.7%;background:#f3e5c3;color:#6b4a2a;font-weight:700;font-size:1.55cqw;line-height:1.4;text-align:center;display:flex;align-items:center;justify-content:center;pointer-events:none;border-radius:4px}
 .mapimg>img{width:100%;height:auto;display:block}
 .mapfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hs{position:absolute;border:0;background:transparent;cursor:pointer;border-radius:50%;padding:0;outline:none;transition:background .2s,transform .2s}
@@ -94,9 +96,9 @@ function viewMap() {
   const p = me(), n = doneCount();
   return `<div class="status">
     <div class="card parch" style="display:flex;gap:12px;align-items:center"><div style="width:70px;height:84px;overflow:hidden;border-radius:14px;background:#dff3fb;flex:none">${avatar(p, p.role, 70)}</div><div><b>${esc(p.name)}</b><div class="muted">${GENDERS[p.gender]}・${AGES[p.age]}</div><div class="muted">${roleOf(p) ? roleOf(p).icon + roleOf(p).name : '尚未獲得職業裝備'}</div></div></div>
-    <div class="card parch"><b>💰 金幣 ${p.gold || 0}</b><div class="muted">每完成一個會所 +${GOLD_PER_CLUB}，可到「幸福交易所」換裝備</div></div>
+    <div class="card parch"><b>💰 金幣 ${p.gold || 0}</b><div class="muted">每完成一個會所 +${GOLD_PER_CLUB}，可到「幸福交易所」換美食</div></div>
     <div class="card parch"><b>議題島進度 ${n}/${allClubs().length}</b><div class="muted">下一個裝備：${nextRole(n)}</div></div></div>
-  <div class="mapimg"><img src="map.jpg" alt="幸福哲學國國度圖">${mapFx()}${mapHotspots()}${mapTokenHTML(p)}</div>
+  <div class="mapimg"><img src="map.jpg" alt="幸福哲學國國度圖"><div class="shoppatch">金幣換美食</div>${mapFx()}${mapHotspots()}${mapTokenHTML(p)}</div>
   <div class="mapnav">${ISLANDS.map(i => `<button class="opt" onclick="travel('${i.id}')">${i.locked ? '🚧' : '📍'} ${i.name}</button>`).join('')}</div>`;
 }
 function travel(id) {

@@ -358,11 +358,11 @@ const SHOP = [
   { id: 'bg2', slot: 'bag', name: '斜背包', icon: '👜', price: 100, color: '#3aa17e' },
   { id: 'ph1', slot: 'phone', name: '智慧手機', icon: '📱', price: 80, color: '#222' }
 ];
-const SHOPKEEPER = { name: '狐老闆', emoji: '🦊', welcome: '歡迎光臨幸福交易所！我是狐老闆。在這裡你可以用努力賺來的金幣換裝備。買東西之前，先問自己一句：我是「需要」，還是「想要」？' };
+const SHOPKEEPER = { name: '狐老闆', emoji: '🦊', welcome: '歡迎光臨幸福交易所！我是狐老闆。在這裡你可以用努力賺來的金幣換美食。買東西之前，先問自己一句：我是真的「需要」，還是只是「想要」？' };
 const SHOP_THOUGHTS = [
-  '買到的那一刻很開心，一星期後呢？想想看，快樂可以維持多久？',
+  '吃的那一刻很開心，吃完之後呢？想想看，快樂可以維持多久？',
   '同樣的金幣，你也可以存起來。「等待」會讓幸福變多還是變少？',
-  '這件裝備是為了你自己，還是為了讓別人看見？',
-  '有沒有可能，「擁有的少」反而讓你更珍惜？'
+  '一個人吃和跟朋友一起吃，哪一種比較幸福？為什麼？',
+  '有沒有可能，「得來不易」反而讓這一口更好吃？'
 ];
 const API_BASE = 'https://hpn-teams.happiness-philosophy.workers.dev';
