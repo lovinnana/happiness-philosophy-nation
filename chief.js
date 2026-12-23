@@ -84,3 +84,20 @@ function chiefReply(c, type, role, text, n) {
   out.push('🧭 往下想：' + next.join('\n'));
   return out.join('\n\n');
 }
+
+/* ── 所長 AI 回話：透過後端呼叫 Gemini；沒設定、額度用完或連線失敗時，自動改用上面的規則回話 ── */
+async function aiChiefReply(c, type, role, text, n, history) {
+  const fallback = () => chiefReply(c, type, role, text, n);
+  if (typeof API_BASE !== 'string' || !API_BASE) return fallback();
+  const roleName = role && role !== 'self' ? (ROLES.find(r => r.id === role) || {}).name : '';
+  const club = { name: c.name, topic: c.topic, question: c.question, chief: c.chief.name, title: c.chief.title, views: (c.views || []).map(v => ({ tag: v.tag, points: v.points })) };
+  const hist = (history || []).slice(-6).map(m => ({ who: m.who === 'chief' || m.kind === 'chief' ? 'chief' : 'me', text: String(m.text || '').slice(0, 200) }));
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(API_BASE + '/api/ai/chief', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ club, type, lens: roleName, text, history: hist }), signal: ctl.signal });
+    if (!r.ok) return fallback();
+    const j = await r.json();
+    return j && j.text ? j.text : fallback();
+  } catch (e) { return fallback(); }
+  finally { clearTimeout(tm); }
+}

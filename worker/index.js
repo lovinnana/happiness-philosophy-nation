@@ -54,7 +54,7 @@ export class Hub extends DurableObject {
     const h = corsHeaders(req);
     const send = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { ...h, 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store' } });
     try {
-      return send(await route(req, this.db));
+      return send(await route(req, this.db, this.env));
     } catch (e) {
       if (e instanceof HttpError) return send({ error: e.message, ...e.extra }, e.status);
       console.error(e);
@@ -70,13 +70,14 @@ export default {
   }
 };
 
-async function route(req, db) {
+async function route(req, db, env) {
   const url = new URL(req.url), path = url.pathname.replace(/\/+$/, ''), q = url.searchParams, M = req.method;
   let b = {};
   if (M === 'POST') { try { b = await req.json(); } catch (e) { fail('資料格式錯誤'); } }
   const cls = v => clean(v, 30).toUpperCase();
 
-  if (path === '/api/health') return { ok: true };
+  if (path === '/api/health') return { ok: true, ai: !!(env && env.GEMINI_API_KEY) };
+  if (path === '/api/ai/chief' && M === 'POST') return aiChief(env, req, b);
   if (path === '/api/teams' && M === 'GET') return listTeams(db, cls(q.get('class')), clean(q.get('club'), 14));
   if (path === '/api/posts' && M === 'GET') return listPosts(db, cls(q.get('class')), clean(q.get('club'), 14));
   if (path === '/api/topics' && M === 'GET') return listTopics(db, cls(q.get('class')));
@@ -322,4 +323,52 @@ async function deletePost(db, b, cls) {
   await needTeacher(db, b, cls);
   await db.prepare('DELETE FROM posts WHERE id=? AND class=?').bind(parseInt(b.id, 10) || 0, cls).run();
   return { ok: true };
+}
+
+/* ───────── 所長 AI 回話（Google Gemini 免費額度） ─────────
+   金鑰放在 Cloudflare 的 Secret：GEMINI_API_KEY（不會出現在網頁原始碼）
+   可選變數 GEMINI_MODEL（預設 gemini-2.5-flash）。失敗時前端會自動改用內建的規則回話。 */
+const RL = new Map();   // 每個 IP 每分鐘最多 6 次，避免額度被灌爆
+function rateOk(ip) {
+  const now = Date.now(), w = (RL.get(ip) || []).filter(t => now - t < 60000);
+  if (w.length >= 6) { RL.set(ip, w); return false; }
+  w.push(now); RL.set(ip, w);
+  if (RL.size > 5000) RL.clear();
+  return true;
+}
+async function aiChief(env, req, b) {
+  if (!env || !env.GEMINI_API_KEY) fail('AI 尚未設定', 503);
+  if (!ALLOW.includes(req.headers.get('Origin'))) fail('不允許的來源', 403);
+  if (!rateOk(req.headers.get('CF-Connecting-IP') || 'x')) fail('所長想太多了，休息一下下', 429);
+  const c = b.club || {}, text = clean(b.text, 600);
+  if (text.length < 2) fail('訊息太短');
+  const TYPES = { confuse: '困惑', opinion: '意見', consensus: '小組共識' };
+  const views = (Array.isArray(c.views) ? c.views : []).slice(0, 3).map(v => '・' + clean(v && v.tag, 12) + '：' + (Array.isArray(v && v.points) ? v.points.slice(0, 3).map(x => clean(x, 80)).join('；') : '')).join('\n');
+  const hist = (Array.isArray(b.history) ? b.history : []).slice(-6).map(m => (m && m.who === 'chief' ? '所長' : '學生') + '：' + clean(m && m.text, 200)).join('\n');
+  const sys = `你是台灣高中「幸福哲學」課程互動網站裡的「${clean(c.chief, 10) || '所長'}」（${clean(c.title, 20)}），負責主持「${clean(c.name, 14)}」會所的討論。
+議題：${clean(c.topic, 40)}
+核心問題：${clean(c.question, 160)}
+${views ? '可以參考的不同立場：\n' + views : ''}
+
+你的角色是蘇格拉底式的引導者：
+1. 先用一句話複述學生的想法，讓他知道被聽見，不評判對錯。
+2. 接著用「⚔️ 」開頭，提出一個具體的挑戰：找出他的假設、反例、矛盾、缺少的理由，或請他換位思考。只問，不給答案。
+3. 最後用「🧭 往下想：」開頭，給一個能讓小組繼續討論的問題。
+規則：一律使用繁體中文與台灣用語；語氣溫暖、像有智慧的長輩；全部不超過 150 字；不要說教、不要給標準答案；不要使用 Markdown 粗體或標題；若學生內容與議題無關或不恰當，溫和地把話題帶回議題。`;
+  const user = `${hist ? '先前的對話：\n' + hist + '\n\n' : ''}學生這次的發言（類型：${TYPES[b.type] || '意見'}${b.lens ? '，用「' + clean(b.lens, 10) + '」的視角' : ''}）：\n${text}`;
+  const model = clean(env.GEMINI_MODEL, 40) || 'gemini-2.5-flash';
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: sys }] },
+      contents: [{ role: 'user', parts: [{ text: user }] }],
+      generationConfig: { temperature: 0.8, maxOutputTokens: 600, thinkingConfig: { thinkingBudget: 0 } }
+    })
+  });
+  if (!r.ok) { console.error('gemini', r.status, (await r.text()).slice(0, 300)); fail('AI 暫時無法回應', 502); }
+  const j = await r.json();
+  const out = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('').trim();
+  if (!out) fail('AI 沒有回應', 502);
+  return { text: out.replace(/\*\*/g, '').slice(0, 800) };
 }

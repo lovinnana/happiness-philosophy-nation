@@ -253,8 +253,8 @@ function sendMsgLocal() {
   const n = s.msgs.filter(m => m.who === 'me').length;
   s.msgs.push({ who: 'me', text: t, type: msgType, lens, t: Date.now() }); save();
   typing = true; rerenderStage(); scrollChat();
-  const reply = chiefReply(c, msgType, lens, t, n);
-  setTimeout(() => { s.msgs.push({ who: 'chief', text: reply, t: Date.now() }); save(); typing = false; if (ui.view === 'club' && ui.step === 3 && ui.clubId === c.id) { rerenderStage(); scrollChat(); } }, 900);
+  const hist = s.msgs.slice(0, -1), t0 = Date.now();
+  aiChiefReply(c, msgType, lens, t, n, hist).then(reply => setTimeout(() => { s.msgs.push({ who: 'chief', text: reply, t: Date.now() }); save(); typing = false; if (ui.view === 'club' && ui.step === 3 && ui.clubId === c.id) { rerenderStage(); scrollChat(); } }, Math.max(0, 900 - (Date.now() - t0))));
 }
 function finishClub() {
   const c = clubById(ui.clubId), s = clubState(c.id), p = me();

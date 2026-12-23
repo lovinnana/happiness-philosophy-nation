@@ -213,11 +213,12 @@ async function sendMsg() {
   try {
     await api(`/api/team/${s.teamId}/msg`, { student: sid(), text: t, mtype: type, lens: ln });
     el.value = ''; typing = true; await tick(); drawChatArea(true);
-    const reply = chiefReply(c, type, ln, t, n);
+    const t0 = Date.now(), hist = (T.msgs || []).filter(m => m.kind === 'me' || m.kind === 'chief').slice(-7, -1);
+    const reply = await aiChiefReply(c, type, ln, t, n, hist);
     setTimeout(async () => {
       try { await api(`/api/team/${s.teamId}/chief`, { student: sid(), chief: c.chief.name, text: reply }); } catch (e) {}
       typing = false; await tick(); drawChatArea(true);
-    }, 900);
+    }, Math.max(0, 900 - (Date.now() - t0)));
   } catch (e) { toast(e.message); }
 }
 async function toggleVolunteer(on) { const s = clubState(ui.clubId); try { await api(`/api/team/${s.teamId}/volunteer`, { student: sid(), on: !!on }); await tick(); drawChatArea(false); } catch (e) { toast(e.message); } }
