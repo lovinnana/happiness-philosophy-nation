@@ -69,7 +69,7 @@ function renderTop() {
   if (ui.view === 'shop') crumbs += ` › <span>幸福交易所</span>`;
   if (ui.view === 'present') crumbs += ` › <span>發表會所</span>`;
   const r = roleOf(p);
-  $('topbar').innerHTML = `<button class="logo" onclick="go('map')">幸福哲學國</button><button class="chip btn" onclick="logout()">🏠 回初始頁面</button><div class="crumbs">${crumbs}</div><div class="spacer"></div>
+  $('topbar').innerHTML = `<button class="logo" onclick="logout()">幸福哲學國</button><button class="chip btn" onclick="logout()">🏠 回初始頁面</button><div class="crumbs">${crumbs}</div><div class="spacer"></div>
   <span class="chip gold">💰 ${p.gold || 0}</span>
   <button class="chip btn" onclick="showProfile()"><span style="display:inline-block;width:26px;height:30px;overflow:hidden;border-radius:50%;background:#dff3fb">${avatar(p, p.role, 26).replace('<svg ', '<svg style="margin-top:-2px" ')}</span>${esc(p.name)}${r ? ' · ' + r.icon + r.name : ''}</button>`;
 }

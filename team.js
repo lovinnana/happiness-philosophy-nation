@@ -31,7 +31,7 @@ function saveClassCode() {
   me().classCode = v; save(); resetT(); toast('已設定班級代碼：' + v); render();
 }
 function changeClass() {
-  if (!confirm('更換班級代碼後，會離開目前已加入的小隊（紀錄會保留在小隊裡）。確定嗎？')) return;
+  toast('請輸入新的班級代碼（會離開原本的小隊）');
   me().classCode = ''; Object.values(me().clubs || {}).forEach(s => { s.teamId = null; }); save(); resetT(); render();
 }
 
