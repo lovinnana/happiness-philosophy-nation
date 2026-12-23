@@ -316,11 +316,20 @@ function showProfile() {
   $('overlay').innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box">
     <div style="display:inline-block;background:#dff3fb;border-radius:20px;padding:6px">${avatar(p, p.role, 130)}</div>
     <h2>${esc(p.name)}</h2><div class="muted">${GENDERS[p.gender]}・${AGES[p.age]}・${BODIES[p.body]}　💰 ${p.gold || 0}　議題島 ${n}/${CLUBS.length}</div>
-    ${online() ? `<div style="margin-top:10px"><span class="muted">班級代碼：</span><b>${esc(p.classCode || '尚未設定')}</b> <button class="opt" onclick="closeModal();changeClass()">更換</button></div>` : ''}
+    ${online() ? `<div style="margin-top:10px"><div class="muted">班級代碼：<b>${esc(p.classCode || '尚未設定')}</b></div>
+      <div class="row" style="justify-content:center;margin-top:6px"><input type="text" id="pcc" maxlength="20" value="${esc(p.classCode || '')}" placeholder="輸入新的班級代碼" style="max-width:180px" onkeydown="if(event.key==='Enter')saveProfileClass()"><button class="btn orange" onclick="saveProfileClass()">儲存班級代碼</button></div></div>` : ''}
     <h3 style="margin-top:14px">職業裝備（點選可穿戴）</h3><div class="rolebox">
       <div class="rolecard ${!p.role ? 'on' : ''}" onclick="equip(null)" style="cursor:pointer">🙂 <b>一般國民</b><div class="muted">不穿戴任何裝備</div></div>
       ${ROLES.map(r => { const ok = n >= r.need; return `<div class="rolecard ${p.role === r.id ? 'on' : ''} ${ok ? '' : 'lock'}" ${ok ? `onclick="equip('${r.id}')" style="cursor:pointer"` : ''}>${r.icon} <b>${r.name}</b><div class="muted">${ok ? esc(r.desc) : '🔒 完成 ' + r.need + ' 個會所解鎖'}</div></div>`; }).join('')}</div>
     <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" onclick="exportAll()">⬇️ 匯出全部紀錄</button><button class="btn ghost" onclick="logout()">換人登入</button><button class="btn" onclick="closeModal()">關閉</button></div></div></div>`;
+}
+function saveProfileClass() {
+  const p = me(), v = ($('pcc') ? $('pcc').value : '').trim().toUpperCase().slice(0, 20);
+  if (!v) return toast('請輸入班級代碼');
+  if (v === p.classCode) return toast('班級代碼沒有變喔');
+  if (p.classCode) Object.values(p.clubs || {}).forEach(s => { s.teamId = null; });   // 換班：離開原本的小隊
+  p.classCode = v; save(); if (typeof resetT === 'function') resetT();
+  toast('已更換班級代碼：' + v); showProfile(); render();
 }
 function equip(id) { me().role = id; save(); renderTop(); showProfile(); if (ui.view === 'map') $('app').innerHTML = viewMap(); }
 function logout() { DB.current = null; save(); go('start'); }
