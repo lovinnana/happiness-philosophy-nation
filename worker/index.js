@@ -196,8 +196,9 @@ async function pickCaptain(db, id, b) {
   if (t.captain) fail('隊長已經選出了', 409);
   const ms = (await db.prepare('SELECT student,name,volunteer FROM members WHERE team_id=?').bind(id).all()).results;
   if (ms.length < TEAM_MIN) fail(`至少要 ${TEAM_MIN} 位隊員才能選隊長`, 409);
-  const vols = ms.filter(m => m.volunteer);
-  if (!vols.length) fail('還沒有人自薦！請想當隊長的隊員先按「我想當隊長」', 409);
+  let vols = ms.filter(m => m.volunteer);
+  const noVol = !vols.length;           // 沒人自薦：從全體隊員中選
+  if (noVol) vols = ms;
   const counts = (await db.prepare("SELECT student, COUNT(*) c FROM messages WHERE team_id=? AND kind='me' GROUP BY student").bind(id).all()).results;
   const score = s => (counts.find(c => c.student === s) || { c: 0 }).c;
   const best = Math.max(...vols.map(v => score(v.student)));
@@ -205,7 +206,9 @@ async function pickCaptain(db, id, b) {
   const win = pool[Math.floor(Math.random() * pool.length)];
   const chief = clean(b.chief, 14) || '所長';
   const names = vols.map(v => `「${v.name}」`).join('、');
-  const reason = vols.length === 1
+  const reason = noVol
+    ? `這次沒有人舉手自薦，所以我從全體隊員裡挑選。我看了大家的討論參與（「${win.name}」已發言 ${best} 次）${pool.length > 1 ? '，幾位不相上下，最後抽籤決定' : ''}。當隊長也是一個學習的機會，加油！`
+    : vols.length === 1
     ? `只有「${win.name}」舉手自薦，而且願意站出來承擔責任，非常勇敢！`
     : `舉手自薦的有 ${names}，我看了大家的討論參與（「${win.name}」已發言 ${best} 次）${pool.length > 1 ? '，幾位不相上下，最後抽籤決定' : ''}。`;
   const text = `🎉 我決定了！本小隊的隊長是「${win.name}」！\n\n${reason}\n\n隊長的任務：等大家討論得差不多後，把小隊的結論整理好，發表給全島的同學看。其他隊員請繼續把想法說出來，幫隊長補充喔！`;

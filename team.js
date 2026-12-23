@@ -156,8 +156,8 @@ function teamHeadHTML(c) {
   let ctl = '';
   if (d.team.captain) ctl = `<div class="muted">👑 本小隊隊長：<b>${esc((d.members.find(m => m.student === d.team.captain) || {}).name || '')}</b>（小隊已鎖定）</div>`;
   else ctl = `<div class="row"><button class="opt ${mine.volunteer ? 'on' : ''}" onclick="toggleVolunteer(${mine.volunteer ? 0 : 1})">${mine.volunteer ? '✋ 取消自薦' : '🙋 我想當隊長'}</button>
-    <button class="btn orange" ${n >= TEAM_MIN && vols && !picking ? '' : 'disabled'} onclick="pickCaptain()">${picking ? '🥁 所長思考中……' : '👑 請' + esc(c.chief.name) + '選隊長'}</button></div>
-    <div class="muted">${n < TEAM_MIN ? `至少 ${TEAM_MIN} 位隊員到齊才能選隊長（目前 ${n} 位）。` : vols ? `已有 ${vols} 位自薦，任何一位隊員都可以請所長決定。` : '想當隊長的隊員請先按「我想當隊長」。'}</div>`;
+    <button class="btn orange" ${n >= TEAM_MIN && !picking ? '' : 'disabled'} onclick="pickCaptain()">${picking ? '🥁 所長思考中……' : '👑 請' + esc(c.chief.name) + '選隊長'}</button></div>
+    <div class="muted">${n < TEAM_MIN ? `至少 ${TEAM_MIN} 位隊員到齊才能選隊長（目前 ${n} 位）。` : vols ? `已有 ${vols} 位自薦，任何一位隊員都可以請所長決定。` : '想當隊長的可以按「我想當隊長」；如果都沒人想當，也可以直接請所長從大家中選一位。'}</div>`;
   return `<div class="teambox"><b>🛡️ ${esc(d.team.name)}</b> <span class="badge">${n}/${TEAM_MAX} 人</span><div style="margin:6px 0">${rosterChips(d)}</div>${ctl}</div>`;
 }
 function chatHTML(c) {
