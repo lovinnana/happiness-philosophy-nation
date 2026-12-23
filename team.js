@@ -125,7 +125,7 @@ async function joinTeamOnline(id) {
 }
 function enterTeam(s, id) { s.teamId = id; save(); resetT(); stopPoll(); render(); }
 async function leaveTeamOnline() {
-  if (!confirm('確定要離開這個小隊嗎？')) return;
+  if (!await ask('確定要離開這個小隊嗎？')) return;
   const c = clubById(ui.clubId), s = clubState(c.id);
   try { await api('/api/team/leave', { team: s.teamId, student: sid() }); s.teamId = null; s.team = null; s.msgs = []; save(); resetT(); stopPoll(); render(); }
   catch (e) { toast(e.message); }
@@ -229,11 +229,11 @@ async function pickCaptain() {
   catch (e) { toast(e.message); }
   picking = false; await tick(); drawChatArea(true);
 }
-function draftPub() {
+async function draftPub() {
   const c = clubById(ui.clubId), box = $('pub');
   const mine = T.msgs.filter(m => m.kind === 'me').slice(-10);
   if (!mine.length) return toast('大家還沒有發言喔，先討論一下吧！');
-  if (box.value.trim() && !confirm('目前的內容會被取代，確定嗎？')) return;
+  if (box.value.trim() && !await ask('目前的內容會被取代，確定嗎？')) return;
   box.value = `【${c.name}・小隊討論整理】\n` + mine.map(m => `• ${m.name}：${m.text.length > 90 ? m.text.slice(0, 90) + '…' : m.text}`).join('\n') + '\n\n【我們小隊的結論】\n';
   box.focus();
 }

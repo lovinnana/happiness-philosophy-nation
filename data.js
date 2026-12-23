@@ -366,3 +366,18 @@ const SHOP_THOUGHTS = [
   '有沒有可能，「得來不易」反而讓這一口更好吃？'
 ];
 const API_BASE = 'https://hpn-teams.happiness-philosophy.workers.dev';
+
+/* 網頁內確認視窗（取代瀏覽器的 confirm，內建瀏覽器或某些 App 會擋掉 confirm） */
+function ask(msg, ok = '確定', no = '取消') {
+  return new Promise(res => {
+    const w = document.createElement('div');
+    w.className = 'askwrap';
+    w.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(40,30,70,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+    w.innerHTML = '<div style="background:#fff;border-radius:18px;padding:22px 22px 16px;max-width:380px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25);text-align:center"><div class="askmsg" style="white-space:pre-wrap;font-size:16px;line-height:1.6;margin-bottom:16px"></div><div style="display:flex;gap:10px;justify-content:center"><button class="btn ghost" data-v="0"></button><button class="btn orange" data-v="1"></button></div></div>';
+    w.querySelector(".askmsg").textContent = msg;
+    w.querySelector('[data-v="0"]').textContent = no; w.querySelector('[data-v="1"]').textContent = ok;
+    const done = v => { w.remove(); res(v); };
+    w.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) done(b.dataset.v === '1'); else if (e.target === w) done(false); });
+    document.body.appendChild(w); w.querySelector('[data-v="1"]').focus();
+  });
+}

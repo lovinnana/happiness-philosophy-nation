@@ -142,7 +142,7 @@ function pCreate() {
   const d = buildDeck(t, pNew.club, pNew.mode); pDecks().push(d); save(); pDid = d.id; pSel = 0; render(); toast('已建立簡報！從第 1 頁開始吧');
 }
 function pOpen(id) { pDid = id; pSel = 0; render(); }
-function pRemove(id) { if (!confirm('確定刪除這份簡報？刪掉就找不回來囉。')) return; const p = me(); p.decks2 = pDecks().filter(d => d.id !== id); save(); render(); }
+async function pRemove(id) { if (!await ask('確定刪除這份簡報？刪掉就找不回來囉。')) return; const p = me(); p.decks2 = pDecks().filter(d => d.id !== id); save(); render(); }
 
 /* ---------- 畫面 ---------- */
 function slideHTML(sl, th, foot) {
@@ -213,11 +213,11 @@ function pSet(k, v) { const d = pCurDeck(); d.slides[pSel][k] = v; save(); rende
 function pPick(i) { pSel = i; render(); }
 function pTheme(i) { const d = pCurDeck(); d.theme = i; save(); render(); }
 function pAdd() { const d = pCurDeck(); if (d.slides.length >= P_MAX) return; d.slides.splice(pSel + 1, 0, { k: 'text', e: '💡', t: '新的一頁', b: '', h: '' }); pSel++; save(); render(); }
-function pDel(i) {
+async function pDel(i) {
   const d = pCurDeck();
   if (i === 0) return toast('第 1 頁是封面，不能刪除');
   if (d.slides.length <= P_MIN) return toast(`簡報最少要 ${P_MIN} 頁，不能再刪了`);
-  if (!confirm('確定刪除第 ' + (i + 1) + ' 頁？')) return;
+  if (!await ask('確定刪除第 ' + (i + 1) + ' 頁？')) return;
   d.slides.splice(i, 1); if (pSel >= d.slides.length) pSel = d.slides.length - 1; save(); render();
 }
 function pMove(i, dir) { const d = pCurDeck(), j = i + dir; if (i === 0 || j < 1 || j >= d.slides.length) return; [d.slides[i], d.slides[j]] = [d.slides[j], d.slides[i]]; if (pSel === i) pSel = j; else if (pSel === j) pSel = i; save(); render(); }
@@ -241,15 +241,15 @@ function pImg(inp) {
 function pImgDel() { const d = pCurDeck(); delete d.slides[pSel].img; save(); render(); }
 
 /* ---------- 輸出 ---------- */
-function pCheck() {
+async function pCheck() {
   const d = pCurDeck();
   if (d.slides.length < P_MIN) { toast(`簡報要至少 ${P_MIN} 頁才能下載，目前 ${d.slides.length} 頁`); return false; }
   const empty = d.slides.filter((s, i) => i > 0 && s.k !== 'cover' && !String(s.b || '').trim() && !String(s.b2 || '').trim() && !s.img).length;
-  if (empty && !confirm(`還有 ${empty} 頁沒有內容，確定要下載嗎？`)) return false;
+  if (empty && !await ask(`還有 ${empty} 頁沒有內容，確定要下載嗎？`)) return false;
   return true;
 }
-function printDeck() {
-  if (!pCheck()) return;
+async function printDeck() {
+  if (!await pCheck()) return;
   const d = pCurDeck(), th = P_THEMES[d.theme] || P_THEMES[0];
   let box = document.getElementById('printdeck'); if (!box) { box = document.createElement('div'); box.id = 'printdeck'; document.body.appendChild(box); }
   box.innerHTML = d.slides.map(sl => `<div class="slw">${slideHTML(sl, th, pFoot(d))}</div>`).join('');
@@ -264,7 +264,7 @@ function loadPptx() {
   });
 }
 async function exportPptx() {
-  if (!pCheck()) return;
+  if (!await pCheck()) return;
   const d = pCurDeck(), th = P_THEMES[d.theme] || P_THEMES[0], foot = pFoot(d);
   toast('⏳ 正在製作簡報檔…');
   try { await loadPptx(); } catch (e) { return toast('無法載入簡報工具，請檢查網路，或改用「存成 PDF」'); }

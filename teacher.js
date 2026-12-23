@@ -83,7 +83,7 @@ function tFromBuiltin(id) {
 }
 async function tDelete(id) {
   const t = TS.topics.find(x => x.id === id);
-  if (!confirm(`確定刪除「${t.name}」嗎？\n這個議題底下學生組的小隊、對話與發表都會一起刪除，無法復原。`)) return;
+  if (!await ask(`確定刪除「${t.name}」嗎？\n這個議題底下學生組的小隊、對話與發表都會一起刪除，無法復原。`)) return;
   try { await api('/api/teacher/topic/delete', { class: TS.class, token: TS.token, id }); await loadTeacherTopics(); tMsg('已刪除'); render(); } catch (e) { tAuthErr(e); }
 }
 
@@ -140,4 +140,4 @@ function tPostsHTML() {
     return `<div class="postcard"><div class="row" style="justify-content:space-between"><b>${esc(c.icon)} ${esc(c.name)}・🛡️ ${esc(po.team_name)}</b><span class="muted">👑 ${esc(po.author)}</span></div><div style="white-space:pre-wrap;margin:6px 0">${esc(po.text)}</div><button class="btn ghost" onclick="tDelPost(${po.id})">🗑️ 刪除這則發表</button></div>`; }).join('');
 }
 async function loadTeacherPosts() { try { TS.posts = (await api(`/api/posts?class=${enc(TS.class)}&club=`)).posts; await loadTeacherTopics(); const b = $('tbody'); if (b && TS.tab === 'posts') b.innerHTML = tPostsHTML(); } catch (e) { tMsg('⚠️ ' + e.message); } }
-async function tDelPost(id) { if (!confirm('確定刪除這則發表嗎？')) return; try { await api('/api/teacher/post/delete', { class: TS.class, token: TS.token, id }); await loadTeacherPosts(); } catch (e) { tAuthErr(e); } }
+async function tDelPost(id) { if (!await ask('確定刪除這則發表嗎？')) return; try { await api('/api/teacher/post/delete', { class: TS.class, token: TS.token, id }); await loadTeacherPosts(); } catch (e) { tAuthErr(e); } }
