@@ -3,7 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 const ALLOW = ['https://lovinnana.github.io', 'http://localhost:8765', 'http://127.0.0.1:8765'];
 const CLUBS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];
-const TEAM_MIN = 3, TEAM_MAX = 4;
+const TEAM_MIN = 3, TEAM_MAX = 5, TEAMS_PER_CLUB = 2;   // 每隊 3～5 人；每個議題每班最多 2 隊
 
 class HttpError extends Error { constructor(msg, status = 400, extra = {}) { super(msg); this.status = status; this.extra = extra; } }
 const fail = (m, s, e) => { throw new HttpError(m, s, e); };
@@ -85,6 +85,8 @@ async function route(req, db, env) {
   if (path === '/api/teacher/topic' && M === 'POST') return saveTopic(db, b, cls(b.class));
   if (path === '/api/teacher/topic/delete' && M === 'POST') return deleteTopic(db, b, cls(b.class));
   if (path === '/api/teacher/post/delete' && M === 'POST') return deletePost(db, b, cls(b.class));
+  if (path === '/api/teacher/teams' && M === 'POST') return teacherTeams(db, b, cls(b.class));
+  if (path === '/api/teacher/team' && M === 'POST') return teacherTeam(db, b, cls(b.class));
   if (path === '/api/team/create' && M === 'POST') return createTeam(db, b, cls(b.class));
   if (path === '/api/team/join' && M === 'POST') return joinTeam(db, b);
   if (path === '/api/team/leave' && M === 'POST') return leaveTeam(db, b);
@@ -119,7 +121,7 @@ async function listTeams(db, cls, club) {
   if (!cls || !(await validClub(db, cls, club))) fail('缺少班級代碼或會所');
   const ts = (await db.prepare('SELECT id,name,captain,status FROM teams WHERE class=? AND club=? ORDER BY created').bind(cls, club).all()).results;
   const ms = (await db.prepare('SELECT m.team_id,m.name FROM members m JOIN teams t ON t.id=m.team_id WHERE t.class=? AND t.club=? ORDER BY m.joined').bind(cls, club).all()).results;
-  return { teams: ts.map(t => ({ ...t, members: ms.filter(x => x.team_id === t.id).map(x => x.name) })), max: TEAM_MAX };
+  return { teams: ts.map(t => ({ ...t, members: ms.filter(x => x.team_id === t.id).map(x => x.name) })), max: TEAM_MAX, perClub: TEAMS_PER_CLUB };
 }
 
 async function createTeam(db, b, cls) {
@@ -128,6 +130,8 @@ async function createTeam(db, b, cls) {
   const ex = await inClubTeam(db, cls, club, student);
   if (ex) fail('你已經在這個會所的小隊裡了', 409, { teamId: ex.id });
   if (await db.prepare('SELECT 1 FROM teams WHERE class=? AND club=? AND name=?').bind(cls, club, name).first()) fail('這個隊名已被使用，換一個吧', 409);
+  const tc = (await db.prepare('SELECT COUNT(*) c FROM teams WHERE class=? AND club=?').bind(cls, club).first()).c;
+  if (tc >= TEAMS_PER_CLUB) fail(`這個議題已經有 ${TEAMS_PER_CLUB} 個小隊了，不能再成立新的小隊，請加入現有的小隊或選其他議題`, 409);
   const id = uid(), now = Date.now();
   await db.batch([
     db.prepare('INSERT INTO teams (id,class,club,name,created) VALUES (?,?,?,?,?)').bind(id, cls, club, name, now),
@@ -371,4 +375,27 @@ ${views ? '可以參考的不同立場：\n' + views : ''}
   const out = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || '').join('').trim();
   if (!out) fail('AI 沒有回應', 502);
   return { text: out.replace(/\*\*/g, '').slice(0, 800) };
+}
+
+/* 老師後台：全班組隊情形與各隊對話 */
+async function teacherTeams(db, b, cls) {
+  await needTeacher(db, b, cls);
+  const ts = (await db.prepare('SELECT id,club,name,captain,status,created FROM teams WHERE class=? ORDER BY club, created').bind(cls).all()).results;
+  const ms = (await db.prepare('SELECT m.team_id,m.student,m.name,m.volunteer FROM members m JOIN teams t ON t.id=m.team_id WHERE t.class=? ORDER BY m.joined').bind(cls).all()).results;
+  const cnt = (await db.prepare("SELECT g.team_id, g.kind, COUNT(*) c, MAX(g.created) last FROM messages g JOIN teams t ON t.id=g.team_id WHERE t.class=? GROUP BY g.team_id, g.kind").bind(cls).all()).results;
+  const posts = (await db.prepare('SELECT team_id FROM posts WHERE class=?').bind(cls).all()).results.map(p => p.team_id);
+  return { teams: ts.map(t => {
+    const mem = ms.filter(m => m.team_id === t.id), c = cnt.filter(x => x.team_id === t.id), k = n => (c.find(x => x.kind === n) || { c: 0 }).c;
+    return { id: t.id, club: t.club, name: t.name, status: t.status, created: t.created,
+      captain: (mem.find(m => m.student === t.captain) || {}).name || '', members: mem.map(m => m.name),
+      student: k('me'), chief: k('chief'), last: Math.max(0, ...c.map(x => x.last || 0)), posted: posts.includes(t.id) };
+  }), min: TEAM_MIN, max: TEAM_MAX, perClub: TEAMS_PER_CLUB };
+}
+async function teacherTeam(db, b, cls) {
+  await needTeacher(db, b, cls);
+  const t = await teamOf(db, clean(b.id, 12));
+  if (t.class !== cls) fail('找不到這個小隊', 404);
+  const msgs = (await db.prepare('SELECT id,name,kind,mtype,lens,text,created FROM messages WHERE team_id=? ORDER BY id LIMIT 2000').bind(t.id).all()).results;
+  const post = await db.prepare('SELECT author,text,created FROM posts WHERE team_id=?').bind(t.id).first();
+  return { msgs, post: post || null };
 }

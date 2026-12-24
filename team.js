@@ -78,10 +78,15 @@ function stage2(c, s) {
   if (!s.teamId) {
     return head + `<p>跟同學組成一隊吧！可以<b>加入</b>已經成立的小隊，或<b>成立</b>新的小隊（隊名不能重複）。</p>
     <h3>🔎 本班「${esc(c.name)}」的小隊</h3><div id="teamlist">${teamListHTML()}</div>
-    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>➕ 成立新的小隊</h3>
-    <div class="row"><input type="text" id="tn" maxlength="14" placeholder="例如：天平守護隊" style="max-width:260px" onkeydown="if(event.key==='Enter')createTeamOnline()"><button class="btn orange" onclick="createTeamOnline()">成立小隊</button></div>`;
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div id="newteam">${newTeamHTML()}</div>`;
   }
   return head + `<div id="teamroster">${teamRosterHTML(c)}</div>`;
+}
+const teamsFull = () => !!T.list && T.list.length >= TEAMS_PER_CLUB;
+function newTeamHTML() {
+  if (teamsFull()) return `<h3>🚫 不能再成立新的小隊</h3><p class="muted">這個議題已經有 ${TEAMS_PER_CLUB} 個小隊了，請加入上面還有空位的小隊（每隊最多 ${TEAM_MAX} 人），或到其他議題的會所組隊。</p>`;
+  return `<h3>➕ 成立新的小隊</h3><p class="muted">每個議題最多 ${TEAMS_PER_CLUB} 個小隊（目前 ${T.list ? T.list.length : 0} 隊）。</p>
+    <div class="row"><input type="text" id="tn" maxlength="14" placeholder="例如：天平守護隊" style="max-width:260px" onkeydown="if(event.key==='Enter')createTeamOnline()"><button class="btn orange" onclick="createTeamOnline()">成立小隊</button></div>`;
 }
 function teamListHTML() {
   if (!T.list) return '<div class="muted">載入中……</div>';
@@ -109,7 +114,7 @@ function teamRosterHTML(c) {
 }
 function drawTeamArea() {
   const c = clubById(ui.clubId);
-  if ($('teamlist')) $('teamlist').innerHTML = teamListHTML();
+  if ($('teamlist')) { $('teamlist').innerHTML = teamListHTML(); const nf = String(teamsFull()) + (T.list ? T.list.length : '-'); if ($('newteam') && nf !== T.sig.newteam) { const v = $('tn') ? $('tn').value : ''; T.sig.newteam = nf; $('newteam').innerHTML = newTeamHTML(); if ($('tn')) $('tn').value = v; } }
   else if ($('teamroster')) { const sig = JSON.stringify(T.data && [T.data.members, T.data.team.captain]); if (sig !== T.sig.roster) { T.sig.roster = sig; $('teamroster').innerHTML = teamRosterHTML(c); } }
 }
 async function createTeamOnline() {

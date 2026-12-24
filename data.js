@@ -6,7 +6,7 @@
    ============================================================ */
 
 const GOLD_PER_CLUB = 100;          // 每完成一個會所獲得的金幣
-const TEAM_MIN = 3, TEAM_MAX = 4;   // 組隊人數
+const TEAM_MIN = 3, TEAM_MAX = 5, TEAMS_PER_CLUB = 2;   // 組隊人數 3～5 人；每個議題每班最多 2 隊
 const MIN_MSGS = 2;                 // 完成會所至少要留下幾則想法
 
 // 角色裝備：完成幾個會所後解鎖

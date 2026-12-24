@@ -38,7 +38,7 @@ async function refreshCustom(force) {
 }
 
 /* ---------- 老師後台 ---------- */
-let TS = { class: '', token: '', topics: [], edit: null, tab: 'topics', posts: null, msg: '' };
+let TS = { class: '', token: '', topics: [], edit: null, tab: 'topics', posts: null, msg: '', open: {}, chat: {} };
 try { const x = JSON.parse(sessionStorage.getItem('hpn.teacher') || 'null'); if (x && x.token) TS.class = x.class, TS.token = x.token; } catch (e) {}
 const tsave = () => { try { sessionStorage.setItem('hpn.teacher', JSON.stringify({ class: TS.class, token: TS.token })); } catch (e) {} };
 
@@ -49,8 +49,8 @@ function viewTeacher() {
     <div class="field"><label>老師密碼（至少 4 個字元）</label><input type="password" id="tpw" maxlength="60" onkeydown="if(event.key==='Enter')teacherLoginUI()"></div>
     <label class="muted" style="display:block;margin:6px 0"><input type="checkbox" id="tnew"> 我是第一次使用，建立這個班級（密碼就是現在輸入的）</label>
     <div class="row"><button class="btn orange" onclick="teacherLoginUI()">登入</button><button class="btn ghost" onclick="go('${DB.current ? 'map' : 'start'}')">回首頁</button></div><div class="muted" id="tmsg">${esc(TS.msg)}</div></div>`;
-  const head = `<div class="row" style="justify-content:space-between"><h2>👩‍🏫 老師後台・班級 ${esc(TS.class)}</h2><div class="row"><button class="opt ${TS.tab === 'topics' ? 'on' : ''}" onclick="tTab('topics')">📚 議題管理</button><button class="opt ${TS.tab === 'posts' ? 'on' : ''}" onclick="tTab('posts')">📢 學生發表</button><button class="btn ghost" onclick="teacherLogout()">登出</button></div></div>`;
-  return `<div class="card">${head}<div class="muted" id="tmsg">${esc(TS.msg)}</div><div id="tbody">${TS.tab === 'posts' ? tPostsHTML() : TS.edit ? tEditorHTML() : tListHTML()}</div></div>`;
+  const head = `<div class="row" style="justify-content:space-between"><h2>👩‍🏫 老師後台・班級 ${esc(TS.class)}</h2><div class="row"><button class="opt ${TS.tab === 'topics' ? 'on' : ''}" onclick="tTab('topics')">📚 議題管理</button><button class="opt ${TS.tab === 'teams' ? 'on' : ''}" onclick="tTab('teams')">👥 組隊情形與對話</button><button class="opt ${TS.tab === 'posts' ? 'on' : ''}" onclick="tTab('posts')">📢 學生發表</button><button class="btn ghost" onclick="teacherLogout()">登出</button></div></div>`;
+  return `<div class="card">${head}<div class="muted" id="tmsg">${esc(TS.msg)}</div><div id="tbody">${TS.tab === 'teams' ? tTeamsHTML() : TS.tab === 'posts' ? tPostsHTML() : TS.edit ? tEditorHTML() : tListHTML()}</div></div>`;
 }
 function tMsg(m) { TS.msg = m; const e = $('tmsg'); if (e) e.textContent = m; }
 async function teacherLoginUI() {
@@ -58,9 +58,9 @@ async function teacherLoginUI() {
   try { const r = await api('/api/teacher/login', { class: cl, pass: pw, create }); TS.class = r.class; TS.token = r.token; TS.msg = r.created ? '✅ 已建立班級，請牢記你的密碼！' : ''; tsave(); await loadTeacherTopics(); render(); }
   catch (e) { tMsg('⚠️ ' + e.message); }
 }
-function teacherLogout() { TS = { class: TS.class, token: '', topics: [], edit: null, tab: 'topics', posts: null, msg: '' }; tsave(); render(); }
+function teacherLogout() { TS = { class: TS.class, token: '', topics: [], edit: null, tab: 'topics', posts: null, msg: '', open: {}, chat: {} }; tsave(); render(); }
 async function loadTeacherTopics() { try { TS.topics = (await api(`/api/topics?class=${enc(TS.class)}`)).topics; } catch (e) { tMsg('⚠️ ' + e.message); } }
-async function tTab(t) { TS.tab = t; TS.edit = null; if (t === 'posts') { TS.posts = null; render(); await loadTeacherPosts(); } else { await loadTeacherTopics(); render(); } }
+async function tTab(t) { TS.tab = t; TS.edit = null; if (t === 'teams') { TS.teams = null; render(); await loadTeacherTopics(); await loadTeacherTeams(); } else if (t === 'posts') { TS.posts = null; render(); await loadTeacherPosts(); } else { await loadTeacherTopics(); render(); } }
 function tAuthErr(e) { if (e.status === 401) { TS.token = ''; tsave(); TS.msg = '登入已過期，請重新登入'; render(); } else tMsg('⚠️ ' + e.message); }
 
 function tListHTML() {
@@ -141,3 +141,47 @@ function tPostsHTML() {
 }
 async function loadTeacherPosts() { try { TS.posts = (await api(`/api/posts?class=${enc(TS.class)}&club=`)).posts; await loadTeacherTopics(); const b = $('tbody'); if (b && TS.tab === 'posts') b.innerHTML = tPostsHTML(); } catch (e) { tMsg('⚠️ ' + e.message); } }
 async function tDelPost(id) { if (!await ask('確定刪除這則發表嗎？')) return; try { await api('/api/teacher/post/delete', { class: TS.class, token: TS.token, id }); await loadTeacherPosts(); } catch (e) { tAuthErr(e); } }
+
+/* ---------- 組隊情形與各隊對話 ---------- */
+TS.open = {}; TS.chat = {};
+async function loadTeacherTeams() {
+  try { TS.teams = await api('/api/teacher/teams', { class: TS.class, token: TS.token }); TS.teamsAt = Date.now(); }
+  catch (e) { TS.teams = { teams: [] }; tAuthErr(e); }
+  const b = $('tbody'); if (b && TS.tab === 'teams') b.innerHTML = tTeamsHTML();
+}
+const tTime = t => t ? new Date(t).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+function tTeamsHTML() {
+  if (!TS.teams) return '<div class="muted">載入中……</div>';
+  const R = TS.teams, all = R.teams || [], per = R.perClub || 2, max = R.max || 5, min = R.min || 3;
+  const clubs = [...CLUBS, ...TS.topics.map(normTopic)];
+  const total = all.reduce((a, t) => a + t.members.length, 0);
+  const ST = { forming: ['組隊中', '#f4a259'], captain: ['已選隊長・鎖定', '#4a90d9'], published: ['已發表', '#2a9d8f'] };
+  const head = `<div class="row" style="justify-content:space-between;margin:8px 0"><div class="muted">全班共 <b>${all.length}</b> 個小隊、<b>${total}</b> 位同學已組隊。每隊 ${min}～${max} 人（${min} 人以上即可請所長選隊長並鎖定），每個議題最多 ${per} 隊。<br>更新時間：${tTime(TS.teamsAt)}</div><button class="btn ghost" onclick="loadTeacherTeams()">🔄 重新整理</button></div>`;
+  return head + clubs.map(c => {
+    const ts = all.filter(t => t.club === c.id), full = ts.length >= per;
+    return `<div class="teambox" style="border-left:6px solid ${c.color || '#7d5ba6'}"><div class="row" style="justify-content:space-between"><b>${esc(c.icon)} ${esc(c.name)}：${esc(c.topic)}</b><span class="badge" style="${full ? 'background:#ffe0e0' : ''}">${ts.length}/${per} 隊${full ? '・已額滿' : ''}・${ts.reduce((a, t) => a + t.members.length, 0)} 人</span></div>
+      ${ts.length ? ts.map(t => { const st = ST[t.status] || ST.forming, open = TS.open[t.id];
+        return `<div class="teamcard" style="display:block"><div class="row" style="justify-content:space-between"><div><b>🛡️ ${esc(t.name)}</b> <span class="badge">${t.members.length}/${max} 人</span> <span class="badge" style="background:${st[1]}22;color:${st[1]}">${st[0]}</span>${t.members.length < min ? ' <span class="badge" style="background:#fff3cd">還差 ' + (min - t.members.length) + ' 人</span>' : ''}
+          <div class="muted">隊員：${t.members.map(m => esc(m) + (m === t.captain ? ' 👑' : '')).join('、') || '—'}</div>
+          <div class="muted">💬 同學發言 ${t.student} 則・所長回話 ${t.chief} 則・最後活動 ${tTime(t.last)}</div></div>
+          <button class="btn ${open ? 'ghost' : ''}" onclick="tToggleChat('${t.id}')">${open ? '收起對話' : '📜 查看對話'}</button></div>
+          ${open ? '<div id="tchat-' + t.id + '">' + tChatHTML(t.id) + '</div>' : ''}</div>`; }).join('') : '<div class="muted" style="padding:6px 0">還沒有小隊。</div>'}</div>`;
+  }).join('');
+}
+function tChatHTML(id) {
+  const d = TS.chat[id]; if (!d) return '<div class="muted">載入對話中……</div>';
+  if (!d.msgs.length) return '<div class="muted">還沒有對話。</div>';
+  const TY = { confuse: '💭 困惑', opinion: '💡 意見', consensus: '🤝 小組共識' };
+  return `<div style="max-height:460px;overflow:auto;background:#fafaff;border-radius:12px;padding:10px;margin-top:8px">${d.msgs.map(m => {
+    if (m.kind === 'sys') return `<div class="muted" style="text-align:center;font-size:13px;margin:6px 0">${esc(m.text)}</div>`;
+    const me = m.kind === 'me';
+    return `<div style="margin:8px 0;${me ? '' : 'padding-left:18px'}"><div class="muted" style="font-size:12px">${me ? '🧑‍🎓 ' : '🦉 '}<b>${esc(m.name)}</b>${me && m.mtype ? '・' + (TY[m.mtype] || '') : ''}${me && m.lens && m.lens !== 'self' ? '・' + esc((ROLES.find(r => r.id === m.lens) || {}).name || m.lens) + '視角' : ''}・${tTime(m.created)}</div><div style="white-space:pre-wrap;background:${me ? '#fff' : '#eef6ff'};border-radius:10px;padding:8px 10px">${esc(m.text)}</div></div>`;
+  }).join('')}${d.post ? `<div style="margin-top:10px;padding:10px;border-radius:10px;background:#e8f8f3"><b>📢 隊長 ${esc(d.post.author)} 的發表</b><div style="white-space:pre-wrap">${esc(d.post.text)}</div></div>` : ''}</div>`;
+}
+async function tToggleChat(id) {
+  TS.open[id] = !TS.open[id];
+  const b = $('tbody'); if (b) b.innerHTML = tTeamsHTML();
+  if (!TS.open[id]) return;
+  try { TS.chat[id] = await api('/api/teacher/team', { class: TS.class, token: TS.token, id }); } catch (e) { TS.open[id] = false; tAuthErr(e); }
+  const el = $('tchat-' + id); if (el) el.innerHTML = tChatHTML(id);
+}
