@@ -57,7 +57,8 @@ function stopTyper() { if (typer) { clearInterval(typer); typer = null; } }
 /* ---------- 版面 ---------- */
 function renderTop() {
   const p = DB.current && me();
-  if (!p || ui.view === 'start' || ui.view === 'create' || ui.view === 'teacher') {
+  if (ui.view === 'start') { $('topbar').innerHTML = ''; return; }   // 首頁已有大標題，左上角不再重複
+  if (!p || ui.view === 'create' || ui.view === 'teacher') {
     $('topbar').innerHTML = `<button class="logo" onclick="go('${p ? 'map' : 'start'}')">幸福哲學國</button>`; return;
   }
   const c = ui.clubId ? clubById(ui.clubId) : null;
