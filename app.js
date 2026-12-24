@@ -41,7 +41,8 @@ const roleOf = p => ROLES.find(r => r.id === p.role);
 
 /* ---------- UI 狀態 ---------- */
 let tryOn = {}, shopTab = 'hat';
-let ui = { view: DB.current && DB.profiles[DB.current] ? 'map' : 'start', clubId: null, step: 0 };
+DB.current = null;   // 每次打開網頁都從有圖片的首頁開始，點自己的角色即可回到國度
+let ui = { view: 'start', clubId: null, step: 0 };
 let draft = randomDraft();
 let scene = 0, autoTimer = null, typer = null, lens = 'self', msgType = 'opinion', typing = false;
 
