@@ -353,4 +353,5 @@ function download(name, text) {
 function exportNotes() { const c = clubById(ui.clubId); download(`${me().name}_${c.name}.txt`, notesText([c])); }
 function exportAll() { download(`${me().name}_幸福哲學國紀錄.txt`, notesText(allClubs())); }
 
-render();
+// 等所有程式（含發表會所 present.js 等）都載入後再畫第一個畫面
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => render()); else setTimeout(() => render(), 0);
