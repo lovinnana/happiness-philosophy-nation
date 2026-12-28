@@ -1,6 +1,9 @@
 /* 幸福哲學國 ─ 娛樂休閒島：腦力激盪小遊戲（找貓咪、哲學小猜謎） */
 const PLAY_GOLD = 100;
 const CAT_SIZES = [5, 6, 7, 8, 9];
+// 關卡：每種大小 3 關，共 15 關（第 1～3 關 5×5、第 4～6 關 6×6……）
+const CAT_LEVELS = CAT_SIZES.flatMap(n => [1, 2, 3].map(k => ({ n, k })));
+const catDone = (ps, i) => !!ps.cats['L' + i] || (CAT_LEVELS[i].k === 1 && !!ps.cats[CAT_LEVELS[i].n]);   // 舊版每種大小一關的紀錄，算第一關
 const CAT_COLORS = ['#ff9eb5', '#ffc98a', '#ffe66d', '#8ee6a6', '#7cc8ff', '#c9a6ff', '#ff9ee0', '#b7d97a', '#e0b890'];
 
 (function () {
@@ -156,10 +159,10 @@ function genCats(n) {
 }
 let G = null;
 
-function openCats(n) {
+function openCats(lv) {
   const ps = playState();
-  n = n || CAT_SIZES.find(s => !ps.cats[s]) || 7;
-  G = genCats(n); initCatMood(); ui = { view: 'cats', clubId: null, step: 0, n }; render(); window.scrollTo(0, 0);
+  if (lv === undefined) { lv = CAT_LEVELS.findIndex((_, i) => !catDone(ps, i)); if (lv < 0) lv = 0; }
+  G = genCats(CAT_LEVELS[lv].n); G.lv = lv; initCatMood(); ui = { view: 'cats', clubId: null, step: 0, lv }; render(); window.scrollTo(0, 0);
 }
 function initCatMood() { G.faces = []; G.mood = 'idle'; G.say = pickSay(SAY.start); G.streak = 0; G.pop = -1; }
 function openCatsSilent(n) { G = genCats(n); initCatMood(); }
@@ -259,7 +262,8 @@ function catTap(i) {
 }
 function catWin() {
   G.won = true; G.mood = 'win'; G.say = pickSay(SAY.win); const ps = playState();
-  if (!ps.cats[G.n]) { ps.cats[G.n] = true; G.first = true; addGold(PLAY_GOLD); }
+  const lv = G.lv || 0;
+  if (!catDone(ps, lv)) { ps.cats['L' + lv] = true; G.first = true; addGold(PLAY_GOLD); }
   save();
 }
 function paintCats() { const b = $('catbox'); if (b) b.innerHTML = catsHTML(); G.flash = -1; }
@@ -293,16 +297,16 @@ function catsHTML() {
   </div>`;
 }
 function viewCats() {
-  if (!G) openCatsSilent(ui.n || 5);
-  const ps = playState();
-  const tabs = CAT_SIZES.map(s => `<button class="opt ${G.n === s ? 'on' : ''}" onclick="openCats(${s})">${s}×${s}${ps.cats[s] ? ' ✅' : ''}</button>`).join('');
+  if (!G) { const lv = ui.lv || 0; openCatsSilent(CAT_LEVELS[lv].n); G.lv = lv; }
+  const ps = playState(), done = CAT_LEVELS.filter((_, i) => catDone(ps, i)).length;
+  const tabs = `<div class="muted" style="width:100%">第 ${(G.lv || 0) + 1} 關（${G.n}×${G.n}）・已通關 ${done}/${CAT_LEVELS.length}</div>` + CAT_LEVELS.map((L, i) => `<button class="opt ${(G.lv || 0) === i ? 'on' : ''}" title="${L.n}×${L.n}" onclick="openCats(${i})">${catDone(ps, i) ? '✅' : ''}${i + 1}</button>`).join('');
   return `<div class="card catcard"><h2 class="cattitle">🐱 找貓咪 <span class="wig">🐾</span></h2>
   <div class="row" style="margin:8px 0">${tabs}</div>
   <details class="rules" ${G.cell.every(x => x === 0) ? 'open' : ''}><summary>📖 遊戲規則（點我展開／收合）</summary>
   <div class="bubble" style="font-size:15px;min-height:0;line-height:1.8">
   <b>規則：</b>每一<b>列</b>、每一<b>欄</b>、每一種<b>顏色</b>，都剛好要有一隻貓咪；而且貓咪的<b>四周一圈（含斜角）</b>不能有別隻貓咪。<br>
   <b>玩法：</b>點一下格子標記 ✕（表示這裡沒有貓），再點一下放貓咪 🐱，再點一下清除。放錯貓咪的位置 <b>三次</b>就輸了！<br>
-  <b>獎勵：</b>每個大小第一次成功，可得 <b>${PLAY_GOLD} 金幣</b>。</div></details>
+  <b>關卡：</b>共 ${CAT_LEVELS.length} 關，每 3 關格子變大一次（5×5 到 9×9）。<br><b>獎勵：</b>每一關第一次成功，可得 <b>${PLAY_GOLD} 金幣</b>。</div></details>
   <div id="catbox">${catsHTML()}</div></div>`;
 }
 
@@ -320,7 +324,24 @@ const RIDDLES = [
   { q: '「你的行為，應該要能夠成為所有人都遵守的普遍法則。」提出這個「定言令式」的德國哲學家是誰？', a: ['康德', 'kant'], hint: '他的作息準到鄰居靠他散步的時間對錶。', ex: '康德看重「行為本身是否合乎義務」，而不是只看結果。例如「說謊」就算能得到好處，也不能成為人人遵守的法則。' },
   { q: '老子說：「上善若＿＿，＿＿善利萬物而不爭。」最高的善，像什麼？', a: ['水'], hint: '它柔軟、會往低處流，卻能穿石。', ex: '水滋養萬物卻不與人爭，又能順著環境改變形狀。老子用它說明柔軟與謙下的力量。' },
   { q: '孟子認為人天生就有「惻隱之心」（看到小孩快掉進井裡，會立刻心驚想救）。因此他主張人性本來是什麼？（一個字）', a: ['善', '性善', '本善', '人性本善'], hint: '另一位儒家荀子主張的剛好相反。', ex: '孟子認為人有向善的「種子」，教育與環境是讓它長大；荀子則認為人性需要禮法來約束。' },
-  { q: '莊子夢見自己變成了一隻在花間飛舞的什麼，醒來後分不清「是莊周夢見它，還是它夢見莊周」？', a: ['蝴蝶', '蝶'], hint: '會飛、翅膀很漂亮的昆蟲。', ex: '「莊周夢蝶」讓人想一想：我們怎麼確定眼前的現實是真實的？也可以學到放下執著、自在變化的態度。' }
+  { q: '莊子夢見自己變成了一隻在花間飛舞的什麼，醒來後分不清「是莊周夢見它，還是它夢見莊周」？', a: ['蝴蝶', '蝶'], hint: '會飛、翅膀很漂亮的昆蟲。', ex: '「莊周夢蝶」讓人想一想：我們怎麼確定眼前的現實是真實的？也可以學到放下執著、自在變化的態度。' },
+  { q: "「人不能兩次踏進同一條河流」，因為河水一直在流、你也一直在變。說這句話、主張「萬物流變」的古希臘哲學家是誰？", a: ["赫拉克利特","赫拉克利圖斯","赫拉克里特","heraclitus"], hint: "名字開頭是「赫拉」，他認為世界的本源是「火」。", ex: "世界沒有永遠不變的東西。煩惱會過去，快樂也會過去，懂得這點，比較能珍惜當下。" },
+  { q: "「己所不欲，勿施於人。」孔子和學生的對話紀錄，被整理成哪一本書？", a: ["論語"], hint: "兩個字，國文課一定會讀到。", ex: "「自己不想要的，就不要加在別人身上」被稱為道德的黃金律，很多文化都有類似的說法。" },
+  { q: "孔子說：「知之為知之，不知為不知，是＿也。」空格是哪一個字？", a: ["知","智"], hint: "一個字，跟蘇格拉底的「我知道我一無所知」很像。", ex: "誠實面對自己不懂的地方，才有可能真正學會，這本身就是一種智慧。" },
+  { q: "他主張人生的目的是快樂，但真正的快樂是「身體沒有痛苦、心靈沒有煩擾」，所以要過簡單的生活、珍惜友誼。這位古希臘哲學家是誰？", a: ["伊比鳩魯","伊比鳩魯學派","epicurus"], hint: "名字開頭是「伊比」，常被誤會成鼓勵大吃大喝。", ex: "伊比鳩魯說，一塊麵包和一杯水，加上好朋友，就足以讓人快樂。快樂不一定要很昂貴。" },
+  { q: "沙特說：「存在先於本質。」人不是生下來就被決定好的，而是透過一次次的選擇，成為自己。這種思想叫什麼主義？", a: ["存在主義","existentialism"], hint: "四個字，代表人物還有卡繆、西蒙波娃。", ex: "存在主義提醒我們：我們有選擇的自由，也要為自己的選擇負責。" },
+  { q: "希臘神話中，有個人被懲罰每天推巨石上山，石頭到了山頂又滾下來，永遠重複。卡繆卻說「我們應該想像他是幸福的」。這個人是誰？", a: ["薛西弗斯","西西弗斯","西緒福斯","sisyphus"], hint: "名字開頭是「薛」。", ex: "卡繆認為，就算人生看起來重複、沒有標準意義，只要我們全心投入、為自己而活，就能找到幸福。" },
+  { q: "提出「需求層次理論」，認為人在滿足吃飽、安全、被愛、被尊重之後，最高層的需求是「自我實現」的心理學家是誰？", a: ["馬斯洛","maslow"], hint: "三個字，他的理論常被畫成一座金字塔。", ex: "這個理論提醒我們：幸福不只是物質滿足，也包含歸屬感、被肯定，以及成為想成為的自己。" },
+  { q: "他認為幸福不是一時的開心，而是「一輩子依照德行好好活著、發揮自己的潛能」。他是柏拉圖的學生，也是亞歷山大大帝的老師。他是誰？", a: ["亞里斯多德","亞里士多德","亞理斯多德","aristotle"], hint: "五個字，前面猜謎「中庸」也是他提出的。", ex: "亞里斯多德把幸福稱為 eudaimonia，意思接近「活得好、活得有意義」，而不只是感覺很爽。" },
+  { q: "兩個嫌犯被分開審問：都不招各關 1 年；一個招、一個不招，招的放走、不招的關 10 年；都招各關 5 年。結果兩人常常都選擇招供。這個說明「各自聰明，結果大家都更糟」的問題叫什麼？", a: ["囚徒困境","囚犯困境","囚犯的兩難","囚徒的困境"], hint: "四個字，開頭是「囚」。", ex: "囚徒困境說明了信任與合作的重要。分組報告、環境保護，都常出現這種「大家都想偷懶，結果全部一起糟」的情況。" },
+  { q: "「如無必要，勿增實體。」兩種解釋都說得通的時候，選假設比較少、比較簡單的那一個。這個思考原則叫什麼？", a: ["奧坎剃刀","奧卡姆剃刀","奧坎的剃刀","奧卡姆的剃刀","剃刀"], hint: "一種刮鬍子的工具，前面加上一位修士的名字。", ex: "把多餘的假設「剃掉」，能幫助我們避免想太多、自己嚇自己，也是科學常用的原則。" },
+  { q: "戰國時代，有一位思想家主張「兼愛」（愛人不分親疏遠近）和「非攻」（反對侵略戰爭），還會親自去幫弱小的國家守城。他是誰？", a: ["墨子","墨翟"], hint: "他創立了「墨家」。", ex: "墨子認為天下大亂是因為人只愛自己。如果大家都能像愛自己一樣愛別人，戰爭和爭奪就會減少。" },
+  { q: "明代王陽明主張：真正的「知道」一定會表現在行動上；知道卻不去做，其實等於還不知道。這個主張叫什麼？（四個字）", a: ["知行合一"], hint: "「知道」和「行動」要合在一起。", ex: "例如知道熬夜傷身卻每天熬夜，王陽明會說你還沒有真的「知道」。學到的道理，要在生活中練習。" },
+  { q: "邊塞的老人走失了一匹馬，鄰居來安慰，他說：「怎麼知道這不是福氣呢？」後來馬竟帶回一匹駿馬。這個提醒我們「禍福會互相轉換」的成語是什麼？", a: ["塞翁失馬","塞翁失馬焉知非福","塞翁失馬焉知非福"], hint: "四個字，主角是住在邊塞的老翁。", ex: "當下覺得倒楣的事，未必真的是壞事。用比較長的時間來看，能讓我們少一點焦慮。" },
+  { q: "中樂透或買到新手機時超開心，但過一陣子快樂就回到原點，又開始想要下一個。心理學把這種現象叫什麼？", a: ["享樂適應","快樂適應","享樂跑步機","享樂水車","快樂水車","享樂踏車"], hint: "開頭是「享樂」，後面兩個字是「習慣某件事」的意思。", ex: "人很快會習慣新擁有的東西。所以研究發現，把錢花在體驗、和朋友相處、幫助別人，快樂往往更持久。" },
+  { q: "全神貫注做一件有點挑戰、又剛好做得到的事，忘了時間的流逝，事後覺得很充實。心理學家契克森米哈伊把這種狀態叫什麼？", a: ["心流","flow"], hint: "兩個字，像水一樣「流」動。", ex: "心流常出現在運動、畫畫、演奏、解題的時候。找到讓你進入心流的事，是很重要的幸福來源。" },
+  { q: "「那些殺不死我的，會使我更強大。」說出這句話、留著大鬍子、還宣稱「上帝已死」的德國哲學家是誰？", a: ["尼采","nietzsche"], hint: "兩個字，第一個字是「尼」。", ex: "尼采鼓勵人不要逃避痛苦，而是把困難當成成長的機會，勇敢創造屬於自己的價值。" },
+  { q: "佛陀說人生有「苦」，而苦的主要來源是什麼？（兩個字，就是一直想要、放不下的心）", a: ["執著","貪愛","渴愛","慾望","欲望","貪念","貪心"], hint: "開頭是「執」，意思是抓著不放。", ex: "佛教認為放下過度的執著，不是什麼都不要，而是不被「一定要得到」綁住，心才會自在。" }
 ];
 let RQ = { idx: 0, hint: false, state: '', input: '' };
 
@@ -371,10 +392,10 @@ function viewRiddle() {
 
 /* ================= 娛樂休閒島首頁 ================= */
 function viewPlay() {
-  const ps = playState(), nc = CAT_SIZES.filter(s => ps.cats[s]).length, nr = RIDDLES.filter((_, k) => ps.riddles[k]).length;
+  const ps = playState(), nc = CAT_LEVELS.filter((_, i) => catDone(ps, i)).length, nr = RIDDLES.filter((_, k) => ps.riddles[k]).length;
   return `<div class="card"><h2>🎡 娛樂休閒島</h2><div class="muted">上課辛苦了，來玩玩腦力激盪的小遊戲，喘口氣吧！過關還可以賺金幣喔～</div>
   <div class="items" style="margin-top:14px">
-    <div class="rolecard gamecard" onclick="openCats()"><div style="font-size:60px">🐱</div><h3>找貓咪</h3><div class="muted">用推理找出每一隻貓咪的位置。<br>5×5 到 9×9 共五種大小</div><div class="chip" style="margin-top:6px">已通關 ${nc}/${CAT_SIZES.length}</div></div>
+    <div class="rolecard gamecard" onclick="openCats()"><div style="font-size:60px">🐱</div><h3>找貓咪</h3><div class="muted">用推理找出每一隻貓咪的位置。<br>共 ${CAT_LEVELS.length} 關，5×5 到 9×9</div><div class="chip" style="margin-top:6px">已通關 ${nc}/${CAT_LEVELS.length}</div></div>
     <div class="rolecard gamecard" onclick="openRiddle()"><div style="font-size:60px">🧩</div><h3>哲學小猜謎</h3><div class="muted">猜猜這些哲學家與觀念，<br>答對有金幣</div><div class="chip" style="margin-top:6px">已解開 ${nr}/${RIDDLES.length}</div></div>
   </div>
   <p class="muted" style="margin-top:12px">每個關卡／每一題的金幣只會領一次，重複玩是純粹好玩，沒有金幣。</p></div>`;

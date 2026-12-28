@@ -23,7 +23,7 @@
   document.head.appendChild(st);
 })();
 
-const FOOD_TABS = { meal: '🍚 主食', snack: '🍢 小吃', drink: '🧋 飲料', sweet: '🍧 甜點' };
+const FOOD_TABS = { meal: '🍚 主食', snack: '🍢 小吃', drink: '🧋 飲料', sweet: '🍧 甜點', fashion: '📱 時尚流行', jewel: '💍 珠寶戒指' };
 const FOODS = [
   { id: 'f1', cat: 'meal', name: '滷肉飯', icon: '🍚', price: 70, d: '香噴噴的醬汁，配一碗白飯。' },
   { id: 'f2', cat: 'meal', name: '牛肉麵', icon: '🍜', price: 120, d: '熱湯暖到心裡，大份量！' },
@@ -44,8 +44,33 @@ const FOODS = [
   { id: 'f17', cat: 'sweet', name: '鳳梨酥', icon: '🍍', price: 70, d: '酸甜餡料，伴手禮的第一名。' },
   { id: 'f18', cat: 'sweet', name: '草莓蛋糕', icon: '🍰', price: 150, d: '慶祝大事的時候才買的那種。' },
   { id: 'f19', cat: 'sweet', name: '甜甜圈', icon: '🍩', price: 60, d: '糖霜滿滿，心情也跟著甜。' },
-  { id: 'f20', cat: 'sweet', name: '冰淇淋', icon: '🍦', price: 50, d: '在融化之前，趕快吃掉！' }
+  { id: 'f20', cat: 'sweet', name: '冰淇淋', icon: '🍦', price: 50, d: '在融化之前，趕快吃掉！' },
+  /* 收藏品（買一次就永久擁有，不會吃掉） */
+  { id: 'g1', cat: 'fashion', own: 1, name: 'iPhone', icon: '📱', price: 1200, d: '最新款手機，拍照超清楚。' },
+  { id: 'g2', cat: 'fashion', own: 1, name: 'Switch', icon: '🎮', price: 900, d: '下課和朋友一起連線對戰。' },
+  { id: 'g3', cat: 'fashion', own: 1, name: 'AirPods', icon: '🎧', price: 600, d: '戴上耳機，就是自己的小世界。' },
+  { id: 'g4', cat: 'fashion', own: 1, name: '智慧手錶', icon: '⌚', price: 800, d: '記錄步數，也提醒你喝水。' },
+  { id: 'g5', cat: 'fashion', own: 1, name: '輕薄筆電', icon: '💻', price: 1500, d: '寫報告、做簡報都靠它。' },
+  { id: 'g6', cat: 'fashion', own: 1, name: '拍立得', icon: '📷', price: 500, d: '喀嚓一聲，把今天印下來。' },
+  { id: 'g7', cat: 'fashion', own: 1, name: '潮流球鞋', icon: '👟', price: 700, d: '限量款，走路都有風。' },
+  { id: 'g8', cat: 'fashion', own: 1, name: '名牌包包', icon: '👜', price: 1000, d: '大家都在看的那一款。' },
+  { id: 'g9', cat: 'fashion', own: 1, name: '時尚墨鏡', icon: '🕶️', price: 400, d: '陽光再大也很有型。' },
+  { id: 'g10', cat: 'fashion', own: 1, name: '潮流棒球帽', icon: '🧢', price: 300, d: '頭髮亂亂的日子也不怕。' },
+  { id: 'g11', cat: 'jewel', own: 1, name: '鑽石戒指', icon: '💍', price: 5000, d: '閃閃發亮，象徵永恆的承諾。' },
+  { id: 'g12', cat: 'jewel', own: 1, name: '情侶對戒', icon: '💍💍', price: 3500, d: '一個給你，一個給重要的人。' },
+  { id: 'g13', cat: 'jewel', own: 1, name: '珍珠項鍊', icon: '📿', price: 3000, d: '溫潤的光澤，優雅又經典。' },
+  { id: 'g14', cat: 'jewel', own: 1, name: '星光耳環', icon: '🌟', price: 2500, d: '一抬頭，就像星星在閃。' },
+  { id: 'g15', cat: 'jewel', own: 1, name: '寶石皇冠', icon: '👑', price: 8000, d: '國王和女王才戴得起的皇冠。' },
+  { id: 'g16', cat: 'jewel', own: 1, name: '閃耀大鑽石', icon: '💎', price: 10000, d: '全幸福哲學國最貴的寶物。' }
 ];
+const GOODS_SAY = ['買到了！一個星期後，它帶給你的快樂還會一樣多嗎？', '如果全班每個人都有一個，它還會讓你這麼開心嗎？', '這件東西，是你「需要」的，還是「想要」的？', '擁有它之後，你最想跟誰分享？', '價格越高，帶來的幸福就越多嗎？', '如果明天它不見了，你的幸福會少多少？'];
+function showGoods(id) {
+  const p = me(), f = FOODS.find(x => x.id === id); if (!f) return;
+  $('overlay').innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box eatbox"><div class="big">${f.icon}</div><h2>${esc(f.name)}</h2>
+    <div style="display:inline-block;background:#dff3fb;border-radius:18px;padding:6px">${avatar(p, p.role, 110)}</div>
+    <p>${esc(p.name)}拿出了心愛的${esc(f.name)}。<br><b>🤔 ${esc(GOODS_SAY[Math.floor(Math.random() * GOODS_SAY.length)])}</b></p>
+    <div class="row" style="justify-content:center"><button class="btn orange" onclick="closeModal()">好好收著</button></div></div></div>`;
+}
 let foodTab = 'meal';
 const EAT_SAY = ['好好吃！這一口的快樂，是什麼味道呢？', '吃的時候，有沒有想跟誰一起分享？', '慢慢吃，才嚐得到真正的味道。', '肚子飽了，心也跟著暖暖的。', '剛剛那一口很幸福，記得把這個感覺記下來。'];
 
@@ -61,23 +86,28 @@ window.render = function () { refundGear(); _renderFood(); const p = DB && DB.cu
 
 function viewShop() {
   const p = me(); p.food = p.food || {}; p.eaten = p.eaten || {};
-  const eatenN = Object.values(p.eaten).reduce((a, b) => a + b, 0), owned = FOODS.filter(f => p.food[f.id] > 0);
-  const cards = FOODS.filter(f => f.cat === foodTab).map(f => `<div class="fcard"><div class="fe">${f.icon}</div><b>${esc(f.name)}</b><div class="fd">${esc(f.d)}</div><div class="muted">💰 ${f.price}</div>
-    <button class="btn orange" style="margin-top:6px" ${(p.gold || 0) < f.price ? 'disabled' : ''} onclick="buyFood('${f.id}')">購買</button></div>`).join('');
+  p.goods = p.goods || {};
+  const eatenN = Object.values(p.eaten).reduce((a, b) => a + b, 0), owned = FOODS.filter(f => !f.own && p.food[f.id] > 0), mine = FOODS.filter(f => f.own && p.goods[f.id]);
+  const cards = FOODS.filter(f => f.cat === foodTab).map(f => `<div class="fcard"><div class="fe">${f.icon}</div><b>${esc(f.name)}</b><div class="fd">${esc(f.d)}</div><div class="muted">💰 ${f.price.toLocaleString()}</div>
+    ${f.own && p.goods[f.id] ? `<button class="btn ghost" style="margin-top:6px" onclick="showGoods('${f.id}')">✅ 已擁有</button>` : `<button class="btn orange" style="margin-top:6px" ${(p.gold || 0) < f.price ? 'disabled' : ''} onclick="buyFood('${f.id}')">購買</button>`}</div>`).join('');
   const tabs = Object.entries(FOOD_TABS).map(([k, t]) => `<button class="opt ${foodTab === k ? 'on' : ''}" onclick="foodTab='${k}';render()">${t}</button>`).join('');
   return `<div class="room"><div class="card chiefbox" style="background:linear-gradient(#fff,#ff8a4c22)">
     <div class="chiefav" style="background:radial-gradient(circle at 35% 30%,#fff,#ffb86e88)">${mascot('shop', 120)}</div><b>${SHOPKEEPER.name}</b><div class="muted">幸福交易所老闆</div>
     <div style="display:inline-block;background:#dff3fb;border-radius:18px;padding:6px;margin-top:8px">${avatar(p, p.role, 150)}</div>
-    <div class="chip gold" style="margin-top:6px">💰 ${p.gold || 0}</div><div class="muted" style="margin-top:4px">已享用 ${eatenN} 份美食</div></div>
+    <div class="chip gold" style="margin-top:6px">💰 ${p.gold || 0}</div><div class="muted" style="margin-top:4px">已享用 ${eatenN} 份美食・收藏 ${mine.length} 件寶物</div></div>
     <div><div class="card"><h2>🍜 幸福交易所</h2><div class="bubble" style="font-size:15px;min-height:0">${esc(SHOPKEEPER.welcome)}</div>
     ${owned.length ? `<h3 style="margin:14px 0 0">🎒 我的美食袋</h3><div class="fbag">${owned.map(f => `<div class="it"><div class="fe">${f.icon}</div><b>${esc(f.name)}</b><small>× ${p.food[f.id]}</small><button onclick="eatFood('${f.id}')">享用</button></div>`).join('')}</div>` : ''}
-    <div class="foodtabs">${tabs}</div><div class="fgrid">${cards}</div>
+    ${mine.length ? `<h3 style="margin:14px 0 0">🏆 我的收藏</h3><div class="fbag">${mine.map(f => `<div class="it" style="cursor:pointer" onclick="showGoods('${f.id}')"><div class="fe">${f.icon}</div><b>${esc(f.name)}</b></div>`).join('')}</div>` : ''}
+    <div class="foodtabs">${tabs}</div>${foodTab === 'fashion' || foodTab === 'jewel' ? '<p class="muted" style="margin:0 0 8px">收藏品買一次就永久擁有。想一想：昂貴的東西，帶來的幸福也比較久嗎？</p>' : ''}<div class="fgrid">${cards}</div>
     ${(p.gold || 0) < 40 ? '<p class="muted">金幣不夠嗎？到幸福議題島完成會所任務，每個可得 ' + GOLD_PER_CLUB + ' 金幣。</p>' : ''}</div></div></div>`;
 }
 function buyFood(id) {
   const p = me(), f = FOODS.find(x => x.id === id); if (!f) return;
+  p.food = p.food || {}; p.goods = p.goods || {};
+  if (f.own && p.goods[id]) return toast('你已經擁有了喔');
   if ((p.gold || 0) < f.price) return toast('金幣不夠喔');
-  p.food = p.food || {}; p.gold -= f.price; p.food[id] = (p.food[id] || 0) + 1; save(); render();
+  if (f.own) { if (p.goods[id]) return toast('你已經擁有了喔'); p.gold -= f.price; p.goods[id] = Date.now(); save(); render(); showGoods(id); return; }
+  p.gold -= f.price; p.food[id] = (p.food[id] || 0) + 1; save(); render();
   toast(`🛍️ 買了「${f.name}」！狐老闆說：${SHOP_THOUGHTS[Math.floor(Math.random() * SHOP_THOUGHTS.length)]}`);
 }
 function eatFood(id) {

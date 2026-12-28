@@ -3,7 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 const ALLOW = ['https://lovinnana.github.io', 'http://localhost:8765', 'http://127.0.0.1:8765'];
 const CLUBS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7'];
-const TEAM_MIN = 3, TEAM_MAX = 5, TEAMS_PER_CLUB = 2;   // 每隊 3～5 人；每個議題每班最多 2 隊
+const TEAM_MIN = 3, TEAM_MAX = 6, TEAMS_PER_CLUB = 2;   // 每隊 3～6 人；每個議題每班最多 2 隊
 
 class HttpError extends Error { constructor(msg, status = 400, extra = {}) { super(msg); this.status = status; this.extra = extra; } }
 const fail = (m, s, e) => { throw new HttpError(m, s, e); };

@@ -6,7 +6,7 @@
    ============================================================ */
 
 const GOLD_PER_CLUB = 100;          // 每完成一個會所獲得的金幣
-const TEAM_MIN = 3, TEAM_MAX = 5, TEAMS_PER_CLUB = 2;   // 組隊人數 3～5 人；每個議題每班最多 2 隊
+const TEAM_MIN = 3, TEAM_MAX = 6, TEAMS_PER_CLUB = 2;   // 組隊人數 3～6 人；每個議題每班最多 2 隊
 const MIN_MSGS = 2;                 // 完成會所至少要留下幾則想法
 
 // 角色裝備：完成幾個會所後解鎖
@@ -358,7 +358,7 @@ const SHOP = [
   { id: 'bg2', slot: 'bag', name: '斜背包', icon: '👜', price: 100, color: '#3aa17e' },
   { id: 'ph1', slot: 'phone', name: '智慧手機', icon: '📱', price: 80, color: '#222' }
 ];
-const SHOPKEEPER = { name: '狐老闆', emoji: '🦊', welcome: '歡迎光臨幸福交易所！我是狐老闆。在這裡你可以用努力賺來的金幣換美食。買東西之前，先問自己一句：我是真的「需要」，還是只是「想要」？' };
+const SHOPKEEPER = { name: '狐老闆', emoji: '🦊', welcome: '歡迎光臨幸福交易所！我是狐老闆。在這裡你可以用努力賺來的金幣換美食、時尚好物和珠寶。買東西之前，先問自己一句：我是真的「需要」，還是只是「想要」？' };
 const SHOP_THOUGHTS = [
   '吃的那一刻很開心，吃完之後呢？想想看，快樂可以維持多久？',
   '同樣的金幣，你也可以存起來。「等待」會讓幸福變多還是變少？',
