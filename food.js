@@ -23,7 +23,7 @@
   document.head.appendChild(st);
 })();
 
-const FOOD_TABS = { meal: '🍚 主食', snack: '🍢 小吃', drink: '🧋 飲料', sweet: '🍧 甜點', fashion: '📱 時尚流行', jewel: '💍 珠寶戒指' };
+const FOOD_TABS = { meal: '🍚 主食', snack: '🍢 小吃', drink: '🧋 飲料', sweet: '🍧 甜點', book: '📚 圖書區', fashion: '📱 時尚流行', jewel: '💍 珠寶戒指' };
 const FOODS = [
   { id: 'f1', cat: 'meal', name: '滷肉飯', icon: '🍚', price: 70, d: '香噴噴的醬汁，配一碗白飯。' },
   { id: 'f2', cat: 'meal', name: '牛肉麵', icon: '🍜', price: 120, d: '熱湯暖到心裡，大份量！' },
@@ -46,6 +46,18 @@ const FOODS = [
   { id: 'f19', cat: 'sweet', name: '甜甜圈', icon: '🍩', price: 60, d: '糖霜滿滿，心情也跟著甜。' },
   { id: 'f20', cat: 'sweet', name: '冰淇淋', icon: '🍦', price: 50, d: '在融化之前，趕快吃掉！' },
   /* 收藏品（買一次就永久擁有，不會吃掉） */
+  { id: 'b1', cat: 'book', own: 1, name: '小王子', icon: '🌹', price: 200, d: '「真正重要的東西，用眼睛是看不見的。」' },
+  { id: 'b2', cat: 'book', own: 1, name: '被討厭的勇氣', icon: '📘', price: 300, d: '用對話的方式，談阿德勒心理學與自由。' },
+  { id: 'b3', cat: 'book', own: 1, name: '原子習慣', icon: '📗', price: 300, d: '每天進步 1%，小習慣帶來大改變。' },
+  { id: 'b4', cat: 'book', own: 1, name: '蘇菲的世界', icon: '📙', price: 350, d: '少女收到神秘來信，展開一趟哲學史之旅。' },
+  { id: 'b5', cat: 'book', own: 1, name: '哈利波特', icon: '🪄', price: 400, d: '魔法學校的冒險，談友情、勇氣與選擇。' },
+  { id: 'b6', cat: 'book', own: 1, name: '解憂雜貨店', icon: '✉️', price: 300, d: '寫信到雜貨店，就能收到改變人生的回信。' },
+  { id: 'b7', cat: 'book', own: 1, name: '人類大歷史', icon: '🌍', price: 450, d: '從石器時代到今天，人類為什麼能主宰地球？' },
+  { id: 'b8', cat: 'book', own: 1, name: '我可能錯了', icon: '🧘', price: 350, d: '前森林僧侶分享放下執著、與自己和好的智慧。' },
+  { id: 'b9', cat: 'book', own: 1, name: '牧羊少年奇幻之旅', icon: '🐑', price: 300, d: '少年為了夢想出發，找到屬於自己的寶藏。' },
+  { id: 'b10', cat: 'book', own: 1, name: '夜晚的潛水艇', icon: '🌙', price: 250, d: '充滿想像力的短篇小說，讀了會想做夢。' },
+  { id: 'b11', cat: 'book', own: 1, name: '少年小樹之歌', icon: '🌲', price: 250, d: '在山林裡和祖父母學會愛與尊重。' },
+  { id: 'b12', cat: 'book', own: 1, name: '秘密花園', icon: '🌷', price: 200, d: '一座被鎖住的花園，讓孤單的孩子重新微笑。' },
   { id: 'g1', cat: 'fashion', own: 1, name: 'iPhone', icon: '📱', price: 1200, d: '最新款手機，拍照超清楚。' },
   { id: 'g2', cat: 'fashion', own: 1, name: 'Switch', icon: '🎮', price: 900, d: '下課和朋友一起連線對戰。' },
   { id: 'g3', cat: 'fashion', own: 1, name: 'AirPods', icon: '🎧', price: 600, d: '戴上耳機，就是自己的小世界。' },
@@ -64,11 +76,13 @@ const FOODS = [
   { id: 'g16', cat: 'jewel', own: 1, name: '閃耀大鑽石', icon: '💎', price: 10000, d: '全幸福哲學國最貴的寶物。' }
 ];
 const GOODS_SAY = ['買到了！一個星期後，它帶給你的快樂還會一樣多嗎？', '如果全班每個人都有一個，它還會讓你這麼開心嗎？', '這件東西，是你「需要」的，還是「想要」的？', '擁有它之後，你最想跟誰分享？', '價格越高，帶來的幸福就越多嗎？', '如果明天它不見了，你的幸福會少多少？'];
+const BOOK_SAY = ['這本書裡，哪一句話最打動你？', '讀完之後，你對「幸福」的想法有沒有改變？', '你會推薦這本書給誰？為什麼？', '如果可以問作者一個問題，你想問什麼？', '書中的主角，做了一個你不會做的選擇嗎？'];
 function showGoods(id) {
   const p = me(), f = FOODS.find(x => x.id === id); if (!f) return;
+  const book = f.cat === 'book', says = book ? BOOK_SAY : GOODS_SAY;
   $('overlay').innerHTML = `<div class="modal" onclick="if(event.target===this)closeModal()"><div class="box eatbox"><div class="big">${f.icon}</div><h2>${esc(f.name)}</h2>
     <div style="display:inline-block;background:#dff3fb;border-radius:18px;padding:6px">${avatar(p, p.role, 110)}</div>
-    <p>${esc(p.name)}拿出了心愛的${esc(f.name)}。<br><b>🤔 ${esc(GOODS_SAY[Math.floor(Math.random() * GOODS_SAY.length)])}</b></p>
+    <p>${esc(p.name)}${book ? '翻開了《' + esc(f.name) + '》' : '拿出了心愛的' + esc(f.name)}。<br><b>🤔 ${esc(says[Math.floor(Math.random() * says.length)])}</b></p>
     <div class="row" style="justify-content:center"><button class="btn orange" onclick="closeModal()">好好收著</button></div></div></div>`;
 }
 let foodTab = 'meal';
@@ -98,7 +112,7 @@ function viewShop() {
     <div><div class="card"><h2>🍜 幸福交易所</h2><div class="bubble" style="font-size:15px;min-height:0">${esc(SHOPKEEPER.welcome)}</div>
     ${owned.length ? `<h3 style="margin:14px 0 0">🎒 我的美食袋</h3><div class="fbag">${owned.map(f => `<div class="it"><div class="fe">${f.icon}</div><b>${esc(f.name)}</b><small>× ${p.food[f.id]}</small><button onclick="eatFood('${f.id}')">享用</button></div>`).join('')}</div>` : ''}
     ${mine.length ? `<h3 style="margin:14px 0 0">🏆 我的收藏</h3><div class="fbag">${mine.map(f => `<div class="it" style="cursor:pointer" onclick="showGoods('${f.id}')"><div class="fe">${f.icon}</div><b>${esc(f.name)}</b></div>`).join('')}</div>` : ''}
-    <div class="foodtabs">${tabs}</div>${foodTab === 'fashion' || foodTab === 'jewel' ? '<p class="muted" style="margin:0 0 8px">收藏品買一次就永久擁有。想一想：昂貴的東西，帶來的幸福也比較久嗎？</p>' : ''}<div class="fgrid">${cards}</div>
+    <div class="foodtabs">${tabs}</div>${foodTab === 'book' ? '<p class="muted" style="margin:0 0 8px">📚 買下的書會放進你的收藏，點書本就能翻開，回答一個閱讀小問題。</p>' : foodTab === 'fashion' || foodTab === 'jewel' ? '<p class="muted" style="margin:0 0 8px">收藏品買一次就永久擁有。想一想：昂貴的東西，帶來的幸福也比較久嗎？</p>' : ''}<div class="fgrid">${cards}</div>
     ${(p.gold || 0) < 40 ? '<p class="muted">金幣不夠嗎？到幸福議題島完成會所任務，每個可得 ' + GOLD_PER_CLUB + ' 金幣。</p>' : ''}</div></div></div>`;
 }
 function buyFood(id) {

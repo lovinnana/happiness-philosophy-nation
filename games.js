@@ -1,5 +1,5 @@
 /* 幸福哲學國 ─ 娛樂休閒島：腦力激盪小遊戲（找貓咪、哲學小猜謎） */
-const PLAY_GOLD = 100;
+const PLAY_GOLD = 300;   // 每關／每題第一次過關的金幣
 const CAT_SIZES = [5, 6, 7, 8, 9];
 // 關卡：每種大小 3 關，共 15 關（第 1～3 關 5×5、第 4～6 關 6×6……）
 const CAT_LEVELS = CAT_SIZES.flatMap(n => [1, 2, 3].map(k => ({ n, k })));
