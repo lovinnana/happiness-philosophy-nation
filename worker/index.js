@@ -19,6 +19,9 @@ async function ensure(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS teachers (class TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL, created INTEGER NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS tokens (token TEXT PRIMARY KEY, class TEXT NOT NULL, exp INTEGER NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS topics (id TEXT PRIMARY KEY, class TEXT NOT NULL, data TEXT NOT NULL, ord INTEGER NOT NULL, updated INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS accounts (phone TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL, class TEXT, name TEXT, profile TEXT NOT NULL, updated INTEGER NOT NULL, created INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS stokens (token TEXT PRIMARY KEY, phone TEXT NOT NULL, exp INTEGER NOT NULL)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS i_acct_class ON accounts (class)'),
     db.prepare('CREATE INDEX IF NOT EXISTS i_teams ON teams (class, club)'),
     db.prepare('CREATE INDEX IF NOT EXISTS i_msgs ON messages (team_id, id)'),
     db.prepare('CREATE INDEX IF NOT EXISTS i_posts ON posts (class, created)')
@@ -78,6 +81,12 @@ async function route(req, db, env) {
 
   if (path === '/api/health') return { ok: true, ai: !!(env && env.GEMINI_API_KEY) };
   if (path === '/api/ai/chief' && M === 'POST') return aiChief(env, req, b);
+  if (path === '/api/account/register' && M === 'POST') return acctRegister(db, b);
+  if (path === '/api/account/login' && M === 'POST') return acctLogin(db, b);
+  if (path === '/api/account/save' && M === 'POST') return acctSave(db, b);
+  if (path === '/api/account/password' && M === 'POST') return acctPassword(db, b);
+  if (path === '/api/teacher/students' && M === 'POST') return teacherStudents(db, b, cls(b.class));
+  if (path === '/api/teacher/resetpw' && M === 'POST') return teacherResetPw(db, b, cls(b.class));
   if (path === '/api/teams' && M === 'GET') return listTeams(db, cls(q.get('class')), clean(q.get('club'), 14));
   if (path === '/api/posts' && M === 'GET') return listPosts(db, cls(q.get('class')), clean(q.get('club'), 14));
   if (path === '/api/topics' && M === 'GET') return listTopics(db, cls(q.get('class')));
@@ -145,7 +154,6 @@ async function joinTeam(db, b) {
   const id = clean(b.team, 12), { student, sname } = needIdent(b), t = await teamOf(db, id);
   const ex = await inClubTeam(db, t.class, t.club, student);
   if (ex) { if (ex.id === id) return { teamId: id }; fail('你已經在這個會所的另一個小隊了', 409, { teamId: ex.id }); }
-  if (t.captain) fail('這個小隊已選出隊長、鎖定了，不能再加入', 409);
   const n = (await db.prepare('SELECT COUNT(*) c FROM members WHERE team_id=?').bind(id).first()).c;
   if (n >= TEAM_MAX) fail('這個小隊已經額滿了', 409);
   const now = Date.now();
@@ -158,8 +166,8 @@ async function joinTeam(db, b) {
 
 async function leaveTeam(db, b) {
   const id = clean(b.team, 12), student = clean(b.student, 40), t = await teamOf(db, id), me = await memberOf(db, id, student);
-  if (t.captain) fail('已選出隊長，小隊鎖定，不能退出', 409);
   await db.prepare('DELETE FROM members WHERE team_id=? AND student=?').bind(id, student).run();
+  if (t.captain === student) await db.prepare('UPDATE teams SET captain=NULL WHERE id=?').bind(id).run();   // 隊長離開：可以再請所長選一次
   const n = (await db.prepare('SELECT COUNT(*) c FROM members WHERE team_id=?').bind(id).first()).c;
   if (n === 0) await db.batch([db.prepare('DELETE FROM teams WHERE id=?').bind(id), db.prepare('DELETE FROM messages WHERE team_id=?').bind(id)]);
   else await db.prepare('INSERT INTO messages (team_id,student,name,kind,text,created) VALUES (?,NULL,?,?,?,?)').bind(id, '系統', 'sys', `🚪 ${me.name} 離開了小隊。`, Date.now()).run();
@@ -398,4 +406,85 @@ async function teacherTeam(db, b, cls) {
   const msgs = (await db.prepare('SELECT id,name,kind,mtype,lens,text,created FROM messages WHERE team_id=? ORDER BY id LIMIT 2000').bind(t.id).all()).results;
   const post = await db.prepare('SELECT author,text,created FROM posts WHERE team_id=?').bind(t.id).first();
   return { msgs, post: post || null };
+}
+
+/* ---------- 國民帳號：手機號碼 + 自訂密碼 ---------- */
+const FAILS = new Map();
+const phoneOf = v => String(v == null ? '' : v).replace(/[\s\-()+]/g, '');
+function needPhone(v) { const p = phoneOf(v); if (!/^\d{8,15}$/.test(p)) fail('請輸入正確的手機號碼（只要數字，例如 0912345678）'); return p; }
+function needPass(v) { const p = String(v == null ? '' : v); if (!p.length) fail('請輸入密碼'); if (p.length > 60) fail('密碼太長了（最多 60 個字）'); return p; }
+async function pwHash(salt, pass) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 20000 }, key, 256);
+  return [...new Uint8Array(bits)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function cleanProfile(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) fail('角色資料格式錯誤');
+  if (!/^p[a-z0-9]{6,40}$/.test(String(p.id || ''))) fail('角色資料格式錯誤');
+  if (!clean(p.name, 14)) fail('角色缺少名字');
+  const text = JSON.stringify(p);
+  if (text.length > 1800000) fail('資料太大存不下（多半是簡報裡的圖片太多），請先刪掉幾張圖片', 413);
+  return { text, cls: clean(p.classCode, 20).toUpperCase(), name: clean(p.name, 14), t: Number(p._t) || Date.now() };
+}
+async function newStudentToken(db, phone) {
+  const token = uid() + uid() + uid() + uid(), now = Date.now();
+  await db.batch([db.prepare('DELETE FROM stokens WHERE exp<?').bind(now), db.prepare('INSERT INTO stokens (token,phone,exp) VALUES (?,?,?)').bind(token, phone, now + 180 * 86400000)]);
+  return token;
+}
+async function needStudent(db, b) {
+  const phone = phoneOf(b.phone);
+  const ok = phone && b.token && await db.prepare('SELECT 1 FROM stokens WHERE token=? AND phone=? AND exp>?').bind(String(b.token), phone, Date.now()).first();
+  if (!ok) fail('登入已過期，請重新登入', 401);
+  return phone;
+}
+async function acctRegister(db, b) {
+  const phone = needPhone(b.phone), pass = needPass(b.pass), pr = cleanProfile(b.profile);
+  if (await db.prepare('SELECT 1 FROM accounts WHERE phone=?').bind(phone).first()) fail('這個手機號碼已經註冊過了，請直接用它登入', 409);
+  const salt = uid() + uid(), now = Date.now();
+  await db.prepare('INSERT INTO accounts (phone,salt,hash,class,name,profile,updated,created) VALUES (?,?,?,?,?,?,?,?)').bind(phone, salt, await pwHash(salt, pass), pr.cls, pr.name, pr.text, pr.t, now).run();
+  return { phone, token: await newStudentToken(db, phone) };
+}
+async function acctLogin(db, b) {
+  const phone = needPhone(b.phone), pass = needPass(b.pass), now = Date.now();
+  const f = FAILS.get(phone);
+  if (f && f.until > now && f.n >= 8) fail('密碼錯太多次了，請 10 分鐘後再試，或請老師幫你重設密碼', 429);
+  const a = await db.prepare('SELECT * FROM accounts WHERE phone=?').bind(phone).first();
+  if (!a) fail('找不到這個手機號碼。第一次來的話，請按「建立我的國民身分」', 404);
+  if ((await pwHash(a.salt, pass)) !== a.hash) {
+    const g = f && f.until > now ? f : { n: 0, until: now + 600000 }; g.n++; FAILS.set(phone, g);
+    fail('密碼不正確', 403);
+  }
+  FAILS.delete(phone);
+  return { phone, token: await newStudentToken(db, phone), profile: JSON.parse(a.profile) };
+}
+async function acctSave(db, b) {
+  const phone = await needStudent(db, b), pr = cleanProfile(b.profile);
+  const a = await db.prepare('SELECT profile FROM accounts WHERE phone=?').bind(phone).first();
+  if (!a) fail('找不到帳號', 404);
+  if (JSON.parse(a.profile).id !== b.profile.id) fail('角色不符，請重新登入', 409);
+  await db.prepare('UPDATE accounts SET profile=?,class=?,name=?,updated=? WHERE phone=?').bind(pr.text, pr.cls, pr.name, pr.t, phone).run();
+  return { ok: true };
+}
+async function acctPassword(db, b) {
+  const phone = await needStudent(db, b), pass = needPass(b.pass);
+  const a = await db.prepare('SELECT salt,hash FROM accounts WHERE phone=?').bind(phone).first();
+  if (!a || (await pwHash(a.salt, String(b.old || ''))) !== a.hash) fail('舊密碼不正確', 403);
+  const salt = uid() + uid();
+  await db.batch([db.prepare('UPDATE accounts SET salt=?,hash=? WHERE phone=?').bind(salt, await pwHash(salt, pass), phone), db.prepare('DELETE FROM stokens WHERE phone=?').bind(phone)]);
+  return { token: await newStudentToken(db, phone) };
+}
+async function teacherStudents(db, b, cls) {
+  await needTeacher(db, b, cls);
+  const rows = (await db.prepare('SELECT phone,name,profile,updated FROM accounts WHERE class=? ORDER BY name').bind(cls).all()).results;
+  return { students: rows.map(r => { let p = {}; try { p = JSON.parse(r.profile); } catch (e) {} return { phone: r.phone, name: r.name, gold: p.gold || 0, done: Object.values(p.clubs || {}).filter(x => x && x.done).length, updated: r.updated }; }) };
+}
+async function teacherResetPw(db, b, cls) {
+  await needTeacher(db, b, cls);
+  const phone = needPhone(b.phone), pass = needPass(b.pass);
+  const a = await db.prepare('SELECT class FROM accounts WHERE phone=?').bind(phone).first();
+  if (!a || a.class !== cls) fail('這個班級裡找不到這個手機號碼', 404);
+  const salt = uid() + uid();
+  await db.batch([db.prepare('UPDATE accounts SET salt=?,hash=? WHERE phone=?').bind(salt, await pwHash(salt, pass), phone), db.prepare('DELETE FROM stokens WHERE phone=?').bind(phone)]);
+  FAILS.delete(phone);
+  return { ok: true };
 }

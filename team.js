@@ -92,9 +92,9 @@ function teamListHTML() {
   if (!T.list) return '<div class="muted">載入中……</div>';
   if (!T.list.length) return '<div class="muted">還沒有小隊，成為第一個成立的吧！</div>';
   return T.list.map(t => {
-    const n = t.members.length, full = n >= TEAM_MAX, locked = !!t.captain;
-    return `<div class="teamcard"><div><b>🛡️ ${esc(t.name)}</b> <span class="badge">${n}/${TEAM_MAX} 人</span>${locked ? ' <span class="badge">已鎖定</span>' : ''}<div class="muted">${t.members.map(esc).join('、')}</div></div>
-    <button class="btn ${full || locked ? 'ghost' : ''}" ${full || locked ? 'disabled' : ''} onclick="joinTeamOnline('${t.id}')">${full ? '額滿' : locked ? '已鎖定' : '加入'}</button></div>`;
+    const n = t.members.length, full = n >= TEAM_MAX;
+    return `<div class="teamcard"><div><b>🛡️ ${esc(t.name)}</b> <span class="badge">${n}/${TEAM_MAX} 人</span>${t.captain ? ' <span class="badge">👑 已有隊長</span>' : ''}<div class="muted">${t.members.map(esc).join('、')}</div></div>
+    <button class="btn ${full ? 'ghost' : ''}" ${full ? 'disabled' : ''} onclick="joinTeamOnline('${t.id}')">${full ? '額滿' : '加入'}</button></div>`;
   }).join('');
 }
 function rosterChips(d) {
@@ -108,7 +108,7 @@ function teamRosterHTML(c) {
   const n = d.members.length, need = Math.max(0, TEAM_MIN - n);
   return `<div class="teambox"><h3>🛡️ 小隊「${esc(d.team.name)}」 <span class="badge">${n}/${TEAM_MAX} 人</span></h3><div>${rosterChips(d)}</div>
     ${need ? `<p class="muted">還需要 ${need} 位隊員。請同學輸入班級代碼 <b>${esc(me().classCode)}</b>，到「${esc(c.name)} → ③ 組隊討論」選擇「${esc(d.team.name)}」加入。</p>` : '<p class="muted">✅ 人數夠了！可以準備跟所長對話。</p>'}
-    ${d.team.captain ? '' : '<button class="btn ghost" onclick="leaveTeamOnline()">離開小隊</button>'}</div>
+    <button class="btn ghost" onclick="leaveTeamOnline()">離開小隊</button></div>
   <h3 style="margin-top:16px">📋 小隊任務卡：先跟組員討論</h3>${c.tasks.map((x, i) => `<div class="task"><b>${i + 1}</b><div>${esc(x)}</div></div>`).join('')}
   <div class="core">🎯 ${esc(c.core)}</div><div class="row" style="margin-top:14px"><button class="btn orange" onclick="nextFrom(2)">去找所長，一起對話 →</button></div>`;
 }
@@ -159,7 +159,7 @@ function teamHeadHTML(c) {
   const d = T.data; if (!d) return '<div class="muted">載入小隊中……</div>';
   const mine = d.members.find(m => m.student === sid()) || {}, n = d.members.length, vols = d.members.filter(m => m.volunteer).length;
   let ctl = '';
-  if (d.team.captain) ctl = `<div class="muted">👑 本小隊隊長：<b>${esc((d.members.find(m => m.student === d.team.captain) || {}).name || '')}</b>（小隊已鎖定）</div>`;
+  if (d.team.captain) ctl = `<div class="muted">👑 本小隊隊長：<b>${esc((d.members.find(m => m.student === d.team.captain) || {}).name || '')}</b>（還沒額滿的話，其他同學仍可以加入）</div>`;
   else ctl = `<div class="row"><button class="opt ${mine.volunteer ? 'on' : ''}" onclick="toggleVolunteer(${mine.volunteer ? 0 : 1})">${mine.volunteer ? '✋ 取消自薦' : '🙋 我想當隊長'}</button>
     <button class="btn orange" ${n >= TEAM_MIN && !picking ? '' : 'disabled'} onclick="pickCaptain()">${picking ? '🥁 所長思考中……' : '👑 請' + esc(c.chief.name) + '選隊長'}</button></div>
     <div class="muted">${n < TEAM_MIN ? `至少 ${TEAM_MIN} 位隊員到齊才能選隊長（目前 ${n} 位）。` : vols ? `已有 ${vols} 位自薦，任何一位隊員都可以請所長決定。` : '想當隊長的可以按「我想當隊長」；如果都沒人想當，也可以直接請所長從大家中選一位。'}</div>`;

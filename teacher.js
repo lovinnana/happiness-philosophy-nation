@@ -49,8 +49,8 @@ function viewTeacher() {
     <div class="field"><label>老師密碼（至少 4 個字元）</label><input type="password" id="tpw" maxlength="60" onkeydown="if(event.key==='Enter')teacherLoginUI()"></div>
     <label class="muted" style="display:block;margin:6px 0"><input type="checkbox" id="tnew"> 我是第一次使用，建立這個班級（密碼就是現在輸入的）</label>
     <div class="row"><button class="btn orange" onclick="teacherLoginUI()">登入</button><button class="btn ghost" onclick="go('${DB.current ? 'map' : 'start'}')">回首頁</button></div><div class="muted" id="tmsg">${esc(TS.msg)}</div></div>`;
-  const head = `<div class="row" style="justify-content:space-between"><h2>👩‍🏫 老師後台・班級 ${esc(TS.class)}</h2><div class="row"><button class="opt ${TS.tab === 'topics' ? 'on' : ''}" onclick="tTab('topics')">📚 議題管理</button><button class="opt ${TS.tab === 'teams' ? 'on' : ''}" onclick="tTab('teams')">👥 組隊情形與對話</button><button class="opt ${TS.tab === 'posts' ? 'on' : ''}" onclick="tTab('posts')">📢 學生發表</button><button class="btn ghost" onclick="teacherLogout()">登出</button></div></div>`;
-  return `<div class="card">${head}<div class="muted" id="tmsg">${esc(TS.msg)}</div><div id="tbody">${TS.tab === 'teams' ? tTeamsHTML() : TS.tab === 'posts' ? tPostsHTML() : TS.edit ? tEditorHTML() : tListHTML()}</div></div>`;
+  const head = `<div class="row" style="justify-content:space-between"><h2>👩‍🏫 老師後台・班級 ${esc(TS.class)}</h2><div class="row"><button class="opt ${TS.tab === 'topics' ? 'on' : ''}" onclick="tTab('topics')">📚 議題管理</button><button class="opt ${TS.tab === 'teams' ? 'on' : ''}" onclick="tTab('teams')">👥 組隊情形與對話</button><button class="opt ${TS.tab === 'posts' ? 'on' : ''}" onclick="tTab('posts')">📢 學生發表</button><button class="opt ${TS.tab === 'accts' ? 'on' : ''}" onclick="tTab('accts')">🔑 學生帳號</button><button class="btn ghost" onclick="teacherLogout()">登出</button></div></div>`;
+  return `<div class="card">${head}<div class="muted" id="tmsg">${esc(TS.msg)}</div><div id="tbody">${TS.tab === 'teams' ? tTeamsHTML() : TS.tab === 'accts' ? tAcctHTML() : TS.tab === 'posts' ? tPostsHTML() : TS.edit ? tEditorHTML() : tListHTML()}</div></div>`;
 }
 function tMsg(m) { TS.msg = m; const e = $('tmsg'); if (e) e.textContent = m; }
 async function teacherLoginUI() {
@@ -60,7 +60,7 @@ async function teacherLoginUI() {
 }
 function teacherLogout() { TS = { class: TS.class, token: '', topics: [], edit: null, tab: 'topics', posts: null, msg: '', open: {}, chat: {} }; tsave(); render(); }
 async function loadTeacherTopics() { try { TS.topics = (await api(`/api/topics?class=${enc(TS.class)}`)).topics; } catch (e) { tMsg('⚠️ ' + e.message); } }
-async function tTab(t) { TS.tab = t; TS.edit = null; if (t === 'teams') { TS.teams = null; render(); await loadTeacherTopics(); await loadTeacherTeams(); } else if (t === 'posts') { TS.posts = null; render(); await loadTeacherPosts(); } else { await loadTeacherTopics(); render(); } }
+async function tTab(t) { TS.tab = t; TS.edit = null; if (t === 'teams') { TS.teams = null; render(); await loadTeacherTopics(); await loadTeacherTeams(); } else if (t === 'posts') { TS.posts = null; render(); await loadTeacherPosts(); } else if (t === 'accts') { TS.accts = null; render(); await loadTeacherAccts(); } else { await loadTeacherTopics(); render(); } }
 function tAuthErr(e) { if (e.status === 401) { TS.token = ''; tsave(); TS.msg = '登入已過期，請重新登入'; render(); } else tMsg('⚠️ ' + e.message); }
 
 function tListHTML() {
@@ -155,8 +155,8 @@ function tTeamsHTML() {
   const R = TS.teams, all = R.teams || [], per = R.perClub || 2, max = R.max || 5, min = R.min || 3;
   const clubs = [...CLUBS, ...TS.topics.map(normTopic)];
   const total = all.reduce((a, t) => a + t.members.length, 0);
-  const ST = { forming: ['組隊中', '#f4a259'], captain: ['已選隊長・鎖定', '#4a90d9'], published: ['已發表', '#2a9d8f'] };
-  const head = `<div class="row" style="justify-content:space-between;margin:8px 0"><div class="muted">全班共 <b>${all.length}</b> 個小隊、<b>${total}</b> 位同學已組隊。每隊 ${min}～${max} 人（${min} 人以上即可請所長選隊長並鎖定），每個議題最多 ${per} 隊。<br>更新時間：${tTime(TS.teamsAt)}</div><button class="btn ghost" onclick="loadTeacherTeams()">🔄 重新整理</button></div>`;
+  const ST = { forming: ['組隊中', '#f4a259'], captain: ['已選隊長', '#4a90d9'], published: ['已發表', '#2a9d8f'] };
+  const head = `<div class="row" style="justify-content:space-between;margin:8px 0"><div class="muted">全班共 <b>${all.length}</b> 個小隊、<b>${total}</b> 位同學已組隊。每隊 ${min}～${max} 人（${min} 人以上即可請所長選隊長；選出隊長後，沒額滿仍可加入），每個議題最多 ${per} 隊。<br>更新時間：${tTime(TS.teamsAt)}</div><button class="btn ghost" onclick="loadTeacherTeams()">🔄 重新整理</button></div>`;
   return head + clubs.map(c => {
     const ts = all.filter(t => t.club === c.id), full = ts.length >= per;
     return `<div class="teambox" style="border-left:6px solid ${c.color || '#7d5ba6'}"><div class="row" style="justify-content:space-between"><b>${esc(c.icon)} ${esc(c.name)}：${esc(c.topic)}</b><span class="badge" style="${full ? 'background:#ffe0e0' : ''}">${ts.length}/${per} 隊${full ? '・已額滿' : ''}・${ts.reduce((a, t) => a + t.members.length, 0)} 人</span></div>

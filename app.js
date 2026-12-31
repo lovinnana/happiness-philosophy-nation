@@ -2,7 +2,11 @@
 const STORE = 'happyNation.v1';
 let DB = { profiles: {}, current: null };
 try { const r = localStorage.getItem(STORE); if (r) DB = JSON.parse(r); } catch (e) {}
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify(DB)); } catch (e) {} };
+const save = () => {
+  const p = DB.current && DB.profiles[DB.current]; if (p) p._t = Date.now();   // 記下最後修改時間，給雲端同步用
+  try { localStorage.setItem(STORE, JSON.stringify(DB)); } catch (e) {}
+  if (p && typeof cloudSave === 'function') cloudSave();
+};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = id => document.getElementById(id);
 const me = () => DB.profiles[DB.current];
